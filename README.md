@@ -159,6 +159,25 @@ SuperMD-Editor/
 - 应用未做代码签名与公证，首次启动需要手动放行。
 - 所有功能均在本机完成，不收集、不上传任何数据。
 
+### ☕ 请作者喝杯咖啡
+
+如果 SuperMD Editor 帮到了你，欢迎扫码赞赏支持一下，你的鼓励是我继续维护下去的动力 🙌
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/images/sponsor/wechat-pay.jpg" width="200" alt="微信支付" /><br/>
+      <b>微信支付</b>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/images/sponsor/alipay.jpg" width="200" alt="支付宝" /><br/>
+      <b>支付宝</b>
+    </td>
+  </tr>
+</table>
+
+> 赞赏自愿，不影响软件的 MIT 许可与任何功能使用。
+
 ### 🙏 致谢
 
 - [Vditor](https://github.com/Vanessa219/vditor) —— 即时渲染编辑内核
@@ -267,6 +286,25 @@ npm run build -- --win   # Windows NSIS + portable
 - `@@pagebreak` is a project-specific convention; other Markdown editors will show it as plain text.
 - The app is neither code-signed nor notarized, so the first launch requires manual approval.
 - Everything runs locally. No data is collected or uploaded.
+
+### ☕ Buy me a coffee
+
+If SuperMD Editor has been useful to you, a small tip via WeChat Pay or Alipay is warmly appreciated — it keeps me maintaining this project 🙌
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/images/sponsor/wechat-pay.jpg" width="200" alt="WeChat Pay" /><br/>
+      <b>WeChat Pay</b>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/images/sponsor/alipay.jpg" width="200" alt="Alipay" /><br/>
+      <b>Alipay</b>
+    </td>
+  </tr>
+</table>
+
+> Tipping is entirely optional and does not affect the MIT license or any functionality.
 
 ### 📄 License
 
