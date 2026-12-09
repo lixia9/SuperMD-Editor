@@ -7,8 +7,8 @@ class App {
     this.vditor = null;
     this.fileTree = null;
     this.currentFilePath = null;
-    this.currentFileName = '未命名.md';
     this.appName = 'SuperMD Editor';
+    this.currentFileName = I18N.t('untitled');
     this.focusMode = false;
     this.typewriterMode = false;
     this.autoSaveTimer = null;
@@ -19,46 +19,9 @@ class App {
     // 本地资源目录（供 Vditor 离线加载 katex/highlight 等）
     this.cdn = '../node_modules/vditor';
 
-    this.welcome = [
-      '# 欢迎使用 SuperMD Editor',
-      '',
-      '一款类 **Typora** 的所见即所得 Markdown 编辑器，基于 Electron + Vditor 即时渲染内核。',
-      '',
-      '## 直接开始写',
-      '',
-      '把光标放到任意一行，就能看到 Markdown 语法标记；离开后自动渲染 —— 这正是 Typora 的编辑体验。',
-      '',
-      '- 试着选中这段文字，按 `Cmd + B` 加粗',
-      '- 输入 `#` 空格变标题，`-` 空格变列表，`>` 空格变引用',
-      '- 顶栏工具按钮、`编辑模式` 下拉可在 **即时渲染 / 所见即所得 / 分屏** 之间切换',
-      '',
-      '## 代码块',
-      '',
-      '```javascript',
-      'function hello(name) {',
-      '  console.log(`Hello, ${name}!`);',
-      '}',
-      'hello("Markdown");',
-      '```',
-      '',
-      '## 数学公式',
-      '',
-      '行内公式 $E = mc^2$，块级公式：',
-      '',
-      '$$',
-      '\\int_{a}^{b} f(x)\\,dx = F(b) - F(a)',
-      '$$',
-      '',
-      '## 表格',
-      '',
-      '| 功能 | 快捷键 | 说明 |',
-      '| --- | --- | --- |',
-      '| 保存 | Cmd + S | 自动保存到当前文件 |',
-      '| 专注模式 | Cmd + Shift + F | 仅高亮当前段落 |',
-      '| 打字机模式 | Cmd + Shift + T | 当前行始终居中 |',
-      '',
-      '> 粘贴或拖入图片会自动存到当前文档目录下的 `assets/` 文件夹。',
-    ].join('\n');
+    // 欢迎文档随语言切换
+    this.welcome = I18N.t('welcome');
+    this.showingWelcome = true;
 
     this.init();
   }
@@ -66,7 +29,7 @@ class App {
   init() {
     try {
       if (typeof Vditor === 'undefined') {
-        throw new Error('Vditor 未能加载，请确认 node_modules/vditor 已安装');
+        throw new Error(I18N.t('err.vditorMissing'));
       }
       this.createEditor();
       this.bindHeader();
@@ -76,7 +39,7 @@ class App {
     } catch (e) {
       console.error('应用初始化失败:', e);
       const el = document.getElementById('editor-container');
-      if (el) el.innerHTML = '<p style="color:#ff4444;padding:24px;font-size:14px">应用初始化失败: ' + e.message + '</p>';
+      if (el) el.innerHTML = '<p style="color:#ff4444;padding:24px;font-size:14px">' + I18N.t('app.initFail') + ': ' + e.message + '</p>';
     }
   }
 
@@ -87,9 +50,9 @@ class App {
       cdn: this.cdn,
       mode: 'ir',
       theme: 'classic',
-      lang: 'zh_CN',
+      lang: I18N.locales[I18N.current].vditorLang,
       height: '100%',
-      placeholder: '开始写作…',
+      placeholder: I18N.t('editor.placeholder'),
       icon: 'ant',
       typewriterMode: false,
       toolbarConfig: { pin: true },
@@ -170,7 +133,7 @@ class App {
       const baseDir = this.currentFilePath
         ? this.currentFilePath.replace(/[/\\][^/\\]+$/, '')
         : await window.electronAPI.getAssetsDir();
-      if (!baseDir) { this.showStatus('无法定位图片保存目录'); return; }
+      if (!baseDir) { this.showStatus(I18N.t('status.noImageDir')); return; }
       for (const file of files) {
         const buf = await file.arrayBuffer();
         const data = Array.from(new Uint8Array(buf));
@@ -180,17 +143,22 @@ class App {
           this.vditor.insertValue('![(' + file.name + ')](' + rel + ')', false);
           this.onContentChanged();
         } else {
-          this.showStatus('图片保存失败: ' + (result && result.error || '未知错误'));
+          this.showStatus(I18N.t('status.imageSaveFail') + ': ' + (result && result.error || result));
         }
       }
     } catch (e) {
       console.error('图片落地失败:', e);
-      this.showStatus('图片保存失败: ' + e.message);
+      this.showStatus(I18N.t('status.imageSaveFail') + ': ' + e.message);
     }
   }
 
   // ===== 顶部精简栏 =====
   bindHeader() {
+    const langSel = document.getElementById('lang-select');
+    if (langSel) {
+      langSel.value = I18N.current;
+      langSel.addEventListener('change', (e) => this.changeLocale(e.target.value));
+    }
     document.getElementById('theme-select').addEventListener('change', (e) => {
       this.setTheme(e.target.value);
     });
@@ -234,12 +202,14 @@ class App {
         case 'menu:typewriterMode': this.toggleTypewriterMode(); break;
         case 'menu:outline': this.toggleOutline(); break;
         case 'menu:theme': this.setTheme(data); break;
+        case 'menu:locale': this.changeLocale(data); break;
       }
     });
   }
 
   // ===== 内容变化 / 自动保存 =====
   onContentChanged() {
+    this.showingWelcome = false;
     this.markModified();
     this.updateOutlineIfVisible();
     this.scheduleAutoSave();
@@ -263,36 +233,38 @@ class App {
       }
     } catch (e) {
       console.error('打开文件对话框失败:', e);
-      alert('打开文件失败: ' + e.message);
+      alert(I18N.t('err.openFile') + ': ' + e.message);
     }
   }
 
   openFile(path, content, name) {
+    this.showingWelcome = false;
     this.currentFilePath = path;
     this.currentFileName = name;
     if (!this.ready) { this.welcome = content; }
     else { this.vditor.setValue(content || '', true); setTimeout(() => { try { this.vditor.focus(); } catch (e) {} }, 100); }
     this.markSaved();
     document.getElementById('doc-title').textContent = name;
-    document.title = name + ' - SuperMD Editor';
+    document.title = name + ' - ' + this.appName;
     this.updateOutlineIfVisible();
   }
 
   closeFile() {
     this.currentFilePath = null;
-    this.currentFileName = '未命名.md';
+    this.currentFileName = I18N.t('untitled');
     document.getElementById('doc-title').textContent = this.currentFileName;
-    document.title = 'SuperMD Editor';
+    document.title = this.appName;
   }
 
   newFile() {
+    this.showingWelcome = false;
     this.currentFilePath = null;
-    this.currentFileName = '未命名.md';
+    this.currentFileName = I18N.t('untitled');
     if (this.ready) this.vditor.setValue('', true);
     else this.welcome = '';
     if (this.ready) this.vditor.focus();
     document.getElementById('doc-title').textContent = this.currentFileName;
-    document.title = this.currentFileName + ' - SuperMD Editor';
+    document.title = this.currentFileName + ' - ' + this.appName;
     this.markSaved();
   }
 
@@ -307,7 +279,7 @@ class App {
       this.markSaved();
     } catch (e) {
       console.error('保存失败:', e);
-      if (!silent) alert('保存失败: ' + e.message);
+      if (!silent) alert(I18N.t('err.save') + ': ' + e.message);
     }
   }
 
@@ -318,7 +290,7 @@ class App {
       this.currentFilePath = path;
       this.currentFileName = path.split(/[/\\]/).pop();
       document.getElementById('doc-title').textContent = this.currentFileName;
-      document.title = this.currentFileName + ' - SuperMD Editor';
+      document.title = this.currentFileName + ' - ' + this.appName;
       this.markSaved();
     }
   }
@@ -329,8 +301,8 @@ class App {
   updateSaveStatus(status) {
     const el = document.getElementById('save-status');
     if (!el) return;
-    if (status === 'saved') { el.textContent = '已保存'; el.className = 'save-status saved'; }
-    else if (status === 'modified') { el.textContent = '编辑中…'; el.className = 'save-status modified'; }
+    if (status === 'saved') { el.textContent = I18N.t('status.saved'); el.className = 'save-status saved'; }
+    else if (status === 'modified') { el.textContent = I18N.t('status.modified'); el.className = 'save-status modified'; }
   }
 
   showStatus(msg) {
@@ -360,6 +332,44 @@ class App {
       this.vditor.setTheme(isDark ? 'dark' : 'classic', contentTheme, codeTheme,
         this.cdn + '/dist/css/content-theme');
     }
+  }
+
+  // ===== 语言切换 =====
+  changeLocale(locale) {
+    if (!I18N.locales[locale] || locale === I18N.current) return;
+    // 保留当前正文，切换内核语言需要重建 Vditor 实例
+    const content = this.ready ? this.vditor.getValue() : this.welcome;
+    I18N.setLocale(locale);
+    const langSel = document.getElementById('lang-select');
+    if (langSel) langSel.value = locale;
+    // 未命名且内容仍是旧语言的欢迎页时，欢迎页跟随语言；用户真实内容不动
+    const next = this.showingWelcome ? I18N.t('welcome') : content;
+    this.rebuildEditor(next);
+    if (this.fileTree) this.fileTree.refreshLabels();
+    this.updateDocTitle();
+  }
+
+  rebuildEditor(content) {
+    const keepTheme = this.currentTheme;
+    try { if (this.vditor) this.vditor.destroy(); } catch (e) {}
+    this.vditor = null;
+    this.ready = false;
+    // destroy 可能移除挂载节点，这里确保容器存在
+    const mount = document.getElementById('vditor')
+      || (() => { const d = document.createElement('div'); d.id = 'vditor'; document.getElementById('editor-container').appendChild(d); return d; })();
+    mount.innerHTML = '';
+    this.welcome = content || I18N.t('welcome');
+    this.createEditor();
+    // createEditor 的 after 回调会写入 welcome 并恢复主题
+    this.currentTheme = keepTheme;
+    setTimeout(() => { if (this.ready) this.setTheme(keepTheme); }, 200);
+  }
+
+  updateDocTitle() {
+    const name = this.currentFileName || I18N.t('untitled');
+    document.getElementById('doc-title').textContent = name;
+    document.title = this.currentFilePath || this.currentFileName !== I18N.t('untitled')
+      ? name + ' - ' + this.appName : this.appName;
   }
 
   // ===== 专注模式 =====
@@ -538,16 +548,16 @@ ${body}
     const html = await this.buildFullExportHTML();
     const name = this.currentFileName.replace(/\.mdx?$/i, '') + '.html';
     const path = await window.electronAPI.exportHTML(html, name);
-    if (path) this.showStatus('已导出: ' + path.split(/[/\\]/).pop());
+    if (path) this.showStatus(I18N.t('status.exported') + ': ' + path.split(/[/\\]/).pop());
   }
 
   async exportPDF() {
     if (!this.ready) return;
-    this.showStatus('正在生成 PDF…');
+    this.showStatus(I18N.t('status.generatingPdf'));
     const html = await this.buildFullExportHTML();
     const name = this.currentFileName.replace(/\.mdx?$/i, '') + '.pdf';
     const path = await window.electronAPI.exportPDF(html, name);
-    if (path) this.showStatus('已导出: ' + path.split(/[/\\]/).pop());
+    if (path) this.showStatus(I18N.t('status.exported') + ': ' + path.split(/[/\\]/).pop());
   }
 
   async exportWord() {
@@ -555,12 +565,13 @@ ${body}
     const html = await this.buildFullExportHTML();
     const name = this.currentFileName.replace(/\.mdx?$/i, '') + '.doc';
     const path = await window.electronAPI.exportWord(html, name);
-    if (path) this.showStatus('已导出: ' + path.split(/[/\\]/).pop());
+    if (path) this.showStatus(I18N.t('status.exported') + ': ' + path.split(/[/\\]/).pop());
   }
 }
 
 window.app = null;
 window.addEventListener('DOMContentLoaded', () => {
+  I18N.init();
   window.app = new App();
   // 初始化文件树（依赖 app 的回调）
   window.app.fileTree = new FileTree(

@@ -51,7 +51,7 @@
 - 专注模式：仅高亮当前段落，其余淡出
 - 打字机模式：当前行始终居中
 - 全屏编辑、表情面板
-- 中文界面（Vditor 内核自带 9 种语言资源，可按需扩展）
+- **中英双语界面**：顶栏语言下拉或「视图 → 语言」随时切换，菜单、工具栏提示、状态栏、文件树、弹窗、欢迎文档全部跟随；选择会记住，下次打开自动沿用。用户已写的内容不会被改写
 
 ### ⌨️ 快捷键
 
@@ -196,7 +196,7 @@ Formulas, syntax highlighting and diagram engines are all bundled locally — **
 - Four themes: Light / Dark / Sepia / GitHub
 - Focus mode (dim everything but the current block) and Typewriter mode (keep the current line centred)
 - Full-screen editing and emoji panel
-- Chinese interface (Vditor ships 9 language resources that can be enabled on demand)
+- **Bilingual UI (简体中文 / English)**: switch anytime from the toolbar language dropdown or View → Language. Menus, toolbar tooltips, status bar, file tree, dialogs and the welcome document all follow the choice, which is persisted across launches. Your written content is never rewritten
 
 ### ⌨️ Shortcuts
 

@@ -35,6 +35,17 @@ class FileTree {
     });
   }
 
+  // 语言切换后刷新树内文案（空状态、底部路径占位）
+  refreshLabels() {
+    if (!this.currentDir) {
+      this.footerEl.textContent = I18N.t('sidebar.noFolder');
+      this.treeEl.innerHTML = '<div class="empty-state">' + I18N.t('sidebar.empty') + '</div>';
+    } else {
+      this.footerEl.textContent = this.currentDir;
+      this.loadDirectory(this.currentDir);
+    }
+  }
+
   async openFolder() {
     try {
       const dirPath = await window.electronAPI.openFolderDialog();
@@ -42,7 +53,7 @@ class FileTree {
       await this.loadDirectory(dirPath);
     } catch(e) {
       console.error('打开文件夹失败:', e);
-      alert('打开文件夹失败: ' + e.message);
+      alert(I18N.t('sidebar.openFolderFail') + ': ' + e.message);
     }
   }
 
@@ -51,7 +62,7 @@ class FileTree {
       const result = await window.electronAPI.readDir(dirPath);
       if (!result.success) {
         console.error('读取目录失败:', result.error);
-        this.treeEl.innerHTML = '<div class="empty-state">读取目录失败: ' + result.error + '</div>';
+        this.treeEl.innerHTML = '<div class="empty-state">' + I18N.t('sidebar.readDirFail') + ': ' + result.error + '</div>';
         return;
       }
 
@@ -62,7 +73,7 @@ class FileTree {
       console.log('目录已加载:', dirPath, '文件数:', result.files.length);
     } catch(e) {
       console.error('loadDirectory error:', e);
-      this.treeEl.innerHTML = '<div class="empty-state">加载失败: ' + e.message + '</div>';
+      this.treeEl.innerHTML = '<div class="empty-state">' + I18N.t('sidebar.loadFail') + ': ' + e.message + '</div>';
     }
   }
 
@@ -70,7 +81,7 @@ class FileTree {
     this.treeEl.innerHTML = '';
 
     if (files.length === 0) {
-      this.treeEl.innerHTML = '<div class="empty-state">此文件夹为空</div>';
+      this.treeEl.innerHTML = '<div class="empty-state">' + I18N.t('sidebar.emptyFolder') + '</div>';
       return;
     }
 
@@ -189,11 +200,11 @@ class FileTree {
         }
       } else {
         console.error('读取文件失败:', result.error);
-        alert('读取文件失败: ' + result.error);
+        alert(I18N.t('sidebar.readFail') + ': ' + result.error);
       }
     } catch(e) {
       console.error('openFile error:', e);
-      alert('打开文件失败: ' + e.message);
+      alert(I18N.t('sidebar.openFail') + ': ' + e.message);
     }
   }
 
@@ -203,7 +214,7 @@ class FileTree {
       if (!this.currentDir) return;
     }
 
-    const fileName = await this.prompt('新建文件', '文件名.md');
+    const fileName = await this.prompt(I18N.t('sidebar.promptNewFile'), I18N.t('sidebar.promptDefault'));
     if (!fileName) return;
 
     const result = await window.electronAPI.createFile(this.currentDir, fileName);
@@ -244,7 +255,7 @@ class FileTree {
     const item = this.contextMenuTarget;
 
     if (action === 'rename') {
-      const newName = await this.prompt('重命名', item.name);
+      const newName = await this.prompt(I18N.t('sidebar.renamePrompt'), item.name);
       if (!newName || newName === item.name) return;
 
       const dir = item.isDirectory ? item.path : item.path.split('/').slice(0, -1).join('/');
@@ -256,7 +267,7 @@ class FileTree {
         alert(result.error);
       }
     } else if (action === 'delete') {
-      if (confirm(`确定删除 "${item.name}" 吗？`)) {
+      if (confirm(I18N.t('sidebar.deleteConfirm') + ' "' + item.name + '"?')) {
         const result = await window.electronAPI.delete(item.path);
         if (result.success) {
           if (this.activeFile === item.path) {

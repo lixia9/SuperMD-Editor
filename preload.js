@@ -9,6 +9,7 @@ window.electronAPI = {
   exportPDF: (html, defaultName) => ipcRenderer.invoke('file:exportPDF', { html, defaultName }),
   exportWord: (html, defaultName) => ipcRenderer.invoke('file:exportWord', { html, defaultName }),
   getExportStyles: (opts) => ipcRenderer.invoke('file:getExportStyles', opts),
+  setLocale: (locale) => ipcRenderer.invoke('app:setLocale', locale),
   readDir: (dirPath) => ipcRenderer.invoke('fs:readDir', dirPath),
   readFile: (filePath) => ipcRenderer.invoke('fs:readFile', filePath),
   createFile: (dirPath, fileName) => ipcRenderer.invoke('fs:createFile', { dirPath, fileName }),
@@ -24,5 +25,6 @@ window.electronAPI = {
       'menu:focusMode', 'menu:typewriterMode', 'menu:outline'];
     channels.forEach(ch => ipcRenderer.on(ch, () => callback(ch)));
     ipcRenderer.on('menu:theme', (_, theme) => callback('menu:theme', theme));
+    ipcRenderer.on('menu:locale', (_, locale) => callback('menu:locale', locale));
   }
 };

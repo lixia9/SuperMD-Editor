@@ -267,6 +267,45 @@ ipcMain.handle('file:getExportStyles', async (event, { dark }) => {
   }
 });
 
+// ---- 原生菜单国际化 ----
+let currentLocale = 'zh_CN';
+
+const MENU_TEXT = {
+  zh_CN: {
+    file: '文件', newFile: '新建文件', openFile: '打开文件...', openFolder: '打开文件夹...',
+    save: '保存', saveAs: '另存为...', sep: '', exportHTML: '导出 HTML', exportPDF: '导出 PDF',
+    exportWord: '导出 Word', edit: '编辑', view: '视图', help: '帮助',
+    focusMode: '专注模式', typewriterMode: '打字机模式', outline: '大纲 / 目录',
+    theme: '主题', themeLight: '亮色', themeDark: '暗色', themeSepia: '护眼', themeGithub: 'GitHub',
+    about: '关于', aboutTitle: '关于 SuperMD Editor', aboutMsg: 'SuperMD Editor v1.0.0',
+    aboutDetail: '作者：李晓龙\n邮箱：380636311@qq.com',
+    language: '语言',
+  },
+  en_US: {
+    file: 'File', newFile: 'New File', openFile: 'Open File...', openFolder: 'Open Folder...',
+    save: 'Save', saveAs: 'Save As...', sep: '', exportHTML: 'Export HTML', exportPDF: 'Export PDF',
+    exportWord: 'Export Word', edit: 'Edit', view: 'View', help: 'Help',
+    focusMode: 'Focus Mode', typewriterMode: 'Typewriter Mode', outline: 'Outline',
+    theme: 'Theme', themeLight: 'Light', themeDark: 'Dark', themeSepia: 'Sepia', themeGithub: 'GitHub',
+    about: 'About', aboutTitle: 'About SuperMD Editor', aboutMsg: 'SuperMD Editor v1.0.0',
+    aboutDetail: 'Author: Xiaolong Li\nEmail: 380636311@qq.com',
+    language: 'Language',
+  },
+};
+
+function mt(key) {
+  const d = MENU_TEXT[currentLocale] || MENU_TEXT.zh_CN;
+  return d[key] !== undefined ? d[key] : key;
+}
+
+// 渲染层切换语言时同步重建原生菜单
+ipcMain.handle('app:setLocale', async (event, locale) => {
+  if (!MENU_TEXT[locale]) return false;
+  currentLocale = locale;
+  buildMenu();
+  return true;
+});
+
 // ---- 应用菜单 ----
 function buildMenu() {
   const isMac = process.platform === 'darwin';
@@ -286,52 +325,52 @@ function buildMenu() {
       ]
     }] : []),
     {
-      label: '文件',
+      label: mt('file'),
       submenu: [
         {
-          label: '新建文件',
+          label: mt('newFile'),
           accelerator: 'Cmd+N',
           click: () => mainWindow.webContents.send('menu:newFile')
         },
         {
-          label: '打开文件...',
+          label: mt('openFile'),
           accelerator: 'Cmd+O',
           click: () => mainWindow.webContents.send('menu:openFile')
         },
         {
-          label: '打开文件夹...',
+          label: mt('openFolder'),
           accelerator: 'Cmd+Shift+O',
           click: () => mainWindow.webContents.send('menu:openFolder')
         },
         { type: 'separator' },
         {
-          label: '保存',
+          label: mt('save'),
           accelerator: 'Cmd+S',
           click: () => mainWindow.webContents.send('menu:save')
         },
         {
-          label: '另存为...',
+          label: mt('saveAs'),
           accelerator: 'Cmd+Shift+S',
           click: () => mainWindow.webContents.send('menu:saveAs')
         },
         { type: 'separator' },
         {
-          label: '导出 HTML',
+          label: mt('exportHTML'),
           click: () => mainWindow.webContents.send('menu:exportHTML')
         },
         {
-          label: '导出 PDF',
+          label: mt('exportPDF'),
           click: () => mainWindow.webContents.send('menu:exportPDF')
         },
         {
-          label: '导出 Word',
+          label: mt('exportWord'),
           click: () => mainWindow.webContents.send('menu:exportWord')
         },
         ...(isMac ? [{ role: 'close' }] : [{ role: 'quit' }])
       ]
     },
     {
-      label: '编辑',
+      label: mt('edit'),
       submenu: [
         { role: 'undo' },
         { role: 'redo' },
@@ -343,30 +382,37 @@ function buildMenu() {
       ]
     },
     {
-      label: '视图',
+      label: mt('view'),
       submenu: [
         {
-          label: '专注模式',
+          label: mt('focusMode'),
           accelerator: 'Cmd+Shift+F',
           click: () => mainWindow.webContents.send('menu:focusMode')
         },
         {
-          label: '打字机模式',
+          label: mt('typewriterMode'),
           accelerator: 'Cmd+Shift+T',
           click: () => mainWindow.webContents.send('menu:typewriterMode')
         },
         {
-          label: '大纲 / 目录',
+          label: mt('outline'),
           accelerator: 'Cmd+Shift+L',
           click: () => mainWindow.webContents.send('menu:outline')
         },
         {
-          label: '主题',
+          label: mt('theme'),
           submenu: [
-            { label: '亮色', click: () => mainWindow.webContents.send('menu:theme', 'light') },
-            { label: '暗色', click: () => mainWindow.webContents.send('menu:theme', 'dark') },
-            { label: '护眼', click: () => mainWindow.webContents.send('menu:theme', 'sepia') },
-            { label: 'GitHub', click: () => mainWindow.webContents.send('menu:theme', 'github') }
+            { label: mt('themeLight'), click: () => mainWindow.webContents.send('menu:theme', 'light') },
+            { label: mt('themeDark'), click: () => mainWindow.webContents.send('menu:theme', 'dark') },
+            { label: mt('themeSepia'), click: () => mainWindow.webContents.send('menu:theme', 'sepia') },
+            { label: mt('themeGithub'), click: () => mainWindow.webContents.send('menu:theme', 'github') }
+          ]
+        },
+        {
+          label: mt('language'),
+          submenu: [
+            { label: '简体中文', type: 'checkbox', checked: currentLocale === 'zh_CN', click: () => { currentLocale = 'zh_CN'; buildMenu(); mainWindow.webContents.send('menu:locale', 'zh_CN'); } },
+            { label: 'English', type: 'checkbox', checked: currentLocale === 'en_US', click: () => { currentLocale = 'en_US'; buildMenu(); mainWindow.webContents.send('menu:locale', 'en_US'); } }
           ]
         },
         { type: 'separator' },
@@ -377,16 +423,16 @@ function buildMenu() {
       ]
     },
     {
-      label: '帮助',
+      label: mt('help'),
       submenu: [
         {
-          label: '关于',
+          label: mt('about'),
           click: () => {
             dialog.showMessageBox(mainWindow, {
               type: 'info',
-              title: '关于 SuperMD Editor',
-              message: 'SuperMD Editor v1.0.0',
-              detail: '作者：李晓龙\n邮箱：380636311@qq.com'
+              title: mt('aboutTitle'),
+              message: mt('aboutMsg'),
+              detail: mt('aboutDetail')
             });
           }
         }
