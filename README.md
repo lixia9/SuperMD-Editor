@@ -97,14 +97,24 @@ $$
 $$
 ```
 
-### 🚀 快速开始
+### 🚀 下载与安装
 
-**直接下载安装**：到 [Releases](../../releases) 下载对应平台的安装包。
+👉 **[Releases 页面下载](https://github.com/lixia9/SuperMD-Editor/releases/latest)** · [查看全部版本](https://github.com/lixia9/SuperMD-Editor/releases)
 
-- macOS：`SuperMD Editor-<版本>-arm64.dmg`（Apple 芯片）/ `SuperMD Editor-<版本>.dmg`（Intel）
-- Windows：`SuperMD Editor-Setup-<版本>.exe`（安装版）/ `SuperMD Editor <版本>.exe`（免安装便携版）
+| 平台 | 文件 | 说明 |
+| --- | --- | --- |
+| macOS (Apple 芯片) | `SuperMD Editor-1.0.0-arm64.dmg` | M1/M2/M3/M4 机型，拖入「应用程序」即可 |
+| macOS (Intel) | `SuperMD Editor-1.0.0.dmg` | 2020 年及更早的 Intel 机型 |
+| Windows x64 | `SuperMD Editor-Setup-1.0.0.exe` | 安装版：向导安装，可选目录、创建桌面快捷方式 |
+| Windows x64 | `SuperMD Editor 1.0.0.exe` | 便携版：双击即用，无需安装 |
 
-> 应用未做代码签名。macOS 首次打开若被拦截，请在「系统设置 → 隐私与安全性」中点「仍要打开」，或执行 `xattr -dr com.apple.quarantine "/Applications/SuperMD Editor.app"`。
+> **首次打开被拦截？** 本应用未做代码签名与公证。macOS 上请在「系统设置 → 隐私与安全性」点「仍要打开」，或执行：
+>
+> ```bash
+> xattr -dr com.apple.quarantine "/Applications/SuperMD Editor.app"
+> ```
+>
+> Windows 上若 SmartScreen 提示「已保护你的电脑」，点「更多信息」→「仍要运行」。
 
 **从源码运行**：
 
@@ -212,14 +222,24 @@ Formulas, syntax highlighting and diagram engines are all bundled locally — **
 | Outline | `Cmd + Shift + L` | `Ctrl + Shift + L` |
 | Bold / Italic | `Cmd + B` / `Cmd + I` | `Ctrl + B` / `Ctrl + I` |
 
-### 🚀 Getting started
+### 🚀 Download & install
 
-**Download**: grab the installer for your platform from [Releases](../../releases).
+👉 **[Download from Releases](https://github.com/lixia9/SuperMD-Editor/releases/latest)** · [All versions](https://github.com/lixia9/SuperMD-Editor/releases)
 
-- macOS: `SuperMD Editor-<version>-arm64.dmg` (Apple silicon) / `SuperMD Editor-<version>.dmg` (Intel)
-- Windows: `SuperMD Editor-Setup-<version>.exe` (installer) / `SuperMD Editor <version>.exe` (portable)
+| Platform | File | Notes |
+| --- | --- | --- |
+| macOS (Apple silicon) | `SuperMD Editor-1.0.0-arm64.dmg` | For M1/M2/M3/M4 — drag into Applications |
+| macOS (Intel) | `SuperMD Editor-1.0.0.dmg` | For Intel Macs (2020 and earlier) |
+| Windows x64 | `SuperMD Editor-Setup-1.0.0.exe` | Installer with desktop shortcut |
+| Windows x64 | `SuperMD Editor 1.0.0.exe` | Portable — double-click, no install |
 
-> The app is not code-signed. On macOS, if Gatekeeper blocks the first launch, choose "Open Anyway" under System Settings → Privacy & Security, or run `xattr -dr com.apple.quarantine "/Applications/SuperMD Editor.app"`.
+> **Blocked on first launch?** The app is neither code-signed nor notarized. On macOS, choose "Open Anyway" under System Settings → Privacy & Security, or run:
+>
+> ```bash
+> xattr -dr com.apple.quarantine "/Applications/SuperMD Editor.app"
+> ```
+>
+> On Windows, click "More info" → "Run anyway" if SmartScreen warns.
 
 **From source**:
 
