@@ -1,0 +1,249 @@
+# SuperMD Editor
+
+> 一个类 Typora 的所见即所得 Markdown 编辑器 · A Typora-like WYSIWYG Markdown editor
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Windows-lightgrey)
+
+---
+
+## 中文
+
+**SuperMD Editor** 是一款本地运行、开箱即用的所见即所得 Markdown 编辑器，基于 **Electron + [Vditor](https://github.com/Vanessa219/vditor) IR（即时渲染）内核**。
+
+它复刻了 Typora 最核心的体验：**光标停在哪个块，就只显示那个块的 Markdown 语法标记；光标离开，立刻渲染成排版结果**。没有左右分屏的割裂感，也不需要切换到「源码模式」才能改内容。
+
+公式、代码高亮、图表引擎全部打包在本机，**断网也能正常使用**。
+
+### ✨ 功能特性
+
+**编辑内核**
+
+| 能力 | 说明 |
+| --- | --- |
+| 即时渲染（IR） | Typora 同款体验，光标处显示语法、离开即渲染 |
+| 所见即所得 / 分屏 | 工具栏一键切换三种编辑模式 |
+| 标题 / 粗斜体 / 删除线 / 行内代码 / 引用 / 列表 / 任务列表 / 表格 / 分割线 | 工具栏 + 快捷键全覆盖 |
+| 代码块高亮 | highlight.js，支持各主流语言 |
+| 数学公式 | KaTeX，行内 `$...$` 与块级 `$$...$$` |
+| 图表 | Mermaid / Graphviz / ECharts，围栏代码块直接写 |
+| 大纲目录 | 按标题层级自动生成、可跳转 |
+
+**文件与图片**
+
+- 侧边栏文件树：新建文件 / 打开文件 / 打开文件夹，支持右键重命名、删除
+- 图片三种入口：粘贴、拖拽、工具栏选本地文件——自动存入当前文档同级 `assets/` 目录，并插入相对路径，**不上传任何服务器**
+- 自动保存：编辑后 1.5 秒静默落盘（已命名文档）
+
+**导出**
+
+| 格式 | 说明 |
+| --- | --- |
+| HTML | 自带排版样式的独立网页文件 |
+| PDF | 支持 `@@pagebreak` 物理分页、A4 页边距 |
+| Word (.doc) | 可被 Word / WPS 直接打开继续编辑 |
+
+导出 HTML 会保留代码高亮、公式与表格样式。
+
+**界面与效率**
+
+- 四套主题：亮色 / 暗色 / 护眼 / GitHub
+- 专注模式：仅高亮当前段落，其余淡出
+- 打字机模式：当前行始终居中
+- 全屏编辑、表情面板
+- 中文界面（Vditor 内核自带 9 种语言资源，可按需扩展）
+
+### ⌨️ 快捷键
+
+| 操作 | macOS | Windows |
+| --- | --- | --- |
+| 保存 | `Cmd + S` | `Ctrl + S` |
+| 另存为 | `Cmd + Shift + S` | `Ctrl + Shift + S` |
+| 新建文件 | `Cmd + N` | `Ctrl + N` |
+| 打开文件 | `Cmd + O` | `Ctrl + O` |
+| 打开文件夹 | `Cmd + Shift + O` | `Ctrl + Shift + O` |
+| 专注模式 | `Cmd + Shift + F` | `Ctrl + Shift + F` |
+| 打字机模式 | `Cmd + Shift + T` | `Ctrl + Shift + T` |
+| 大纲目录 | `Cmd + Shift + L` | `Ctrl + Shift + L` |
+| 加粗 / 斜体 | `Cmd + B` / `Cmd + I` | `Ctrl + B` / `Ctrl + I` |
+
+### 📖 用法示例
+
+**分页导出 PDF**——在需要换页的位置单独一行写：
+
+```markdown
+第一页内容
+
+@@pagebreak
+
+第二页内容
+```
+
+**插入图表**——用围栏代码块：
+
+````markdown
+```mermaid
+graph LR
+  A[写 Markdown] --> B[即时渲染]
+  B --> C[导出 PDF / Word]
+```
+````
+
+**公式**：行内 $E = mc^2$，块级：
+
+```markdown
+$$
+\int_{a}^{b} f(x)\,dx = F(b) - F(a)
+$$
+```
+
+### 🚀 快速开始
+
+**直接下载安装**：到 [Releases](../../releases) 下载对应平台的安装包。
+
+- macOS：`SuperMD Editor-<版本>-arm64.dmg`（Apple 芯片）/ `SuperMD Editor-<版本>.dmg`（Intel）
+- Windows：`SuperMD Editor-Setup-<版本>.exe`（安装版）/ `SuperMD Editor <版本>.exe`（免安装便携版）
+
+> 应用未做代码签名。macOS 首次打开若被拦截，请在「系统设置 → 隐私与安全性」中点「仍要打开」，或执行 `xattr -dr com.apple.quarantine "/Applications/SuperMD Editor.app"`。
+
+**从源码运行**：
+
+```bash
+git clone git@github.com:lixia9/SuperMD-Editor.git
+cd SuperMD-Editor
+npm install
+npm start
+```
+
+**自行打包**：
+
+```bash
+npm run build            # macOS dmg
+npm run build -- --win   # Windows NSIS + portable
+```
+
+### 🗂 项目结构
+
+```
+SuperMD-Editor/
+├── main.js              # Electron 主进程：窗口、IPC 文件操作、菜单、导出
+├── preload.js           # 渲染层与主进程之间的 API 桥
+├── package.json         # 依赖与 electron-builder 打包配置
+├── build/               # 应用图标（icns / ico / png）
+└── src/
+    ├── index.html       # 界面骨架：侧边栏、顶栏、编辑器挂载点
+    ├── scripts/
+    │   ├── app.js       # 应用主逻辑：Vditor 配置、主题、导出、图片落地
+    │   └── sidebar.js   # 文件树：目录加载、展开、新建、右键菜单
+    └── styles/
+        ├── main.css     # 外壳布局与 Typora 化样式
+        └── themes/      # 亮色 / 暗色 / 护眼 / GitHub
+```
+
+### ⚠️ 已知边界
+
+- 本编辑器是**轻标记写作工具**，不是专业排版系统。需要严格交叉引用、学术出版规范，或反复拖拽调版的场景不适用。
+- `@@pagebreak` 是本项目自定义写法，换到其他 Markdown 编辑器不会被识别（会显示为普通文本）。
+- 应用未做代码签名与公证，首次启动需要手动放行。
+- 所有功能均在本机完成，不收集、不上传任何数据。
+
+### 🙏 致谢
+
+- [Vditor](https://github.com/Vanessa219/vditor) —— 即时渲染编辑内核
+- [Typora](https://typora.io) —— 所见即所得 Markdown 编辑体验的开创者
+- [KaTeX](https://katex.org) / [highlight.js](https://highlightjs.org) / [Mermaid](https://mermaid.js.org)
+
+### 📄 许可
+
+[MIT](./LICENSE) © 2026 李晓龙
+
+---
+
+## English
+
+**SuperMD Editor** is a local, batteries-included WYSIWYG Markdown editor built on **Electron + the [Vditor](https://github.com/Vanessa219/vditor) Instant Rendering (IR) engine**.
+
+It recreates Typora's core experience: **the block under your cursor shows its Markdown syntax; the moment the cursor leaves, it renders into formatted output.** No split-pane context switching, no "source mode" needed to edit content.
+
+Formulas, syntax highlighting and diagram engines are all bundled locally — **it works fully offline**.
+
+### ✨ Features
+
+**Editing engine**
+
+- Instant Rendering (IR) — Typora-style: syntax at the caret, rendered everywhere else
+- Three modes: Instant Rendering / WYSIWYG / Split preview
+- Headings, bold, italic, strikethrough, inline code, blockquote, lists, task lists, tables, horizontal rule — via toolbar and shortcuts
+- Code highlighting with highlight.js
+- Math with KaTeX: inline `$...$` and block `$$...$$`
+- Diagrams: Mermaid / Graphviz / ECharts in fenced code blocks
+- Auto-generated outline from heading levels
+
+**Files & images**
+
+- Sidebar file tree: new file / open file / open folder, with right-click rename and delete
+- Images via paste, drag-drop, or the toolbar file picker — saved into an `assets/` folder next to the document and inserted as a relative path. **Nothing is uploaded to any server.**
+- Auto-save 1.5 s after editing (for named documents)
+
+**Export**
+
+- HTML — standalone file with its own typography
+- PDF — real page breaks via `@@pagebreak`, A4 margins
+- Word (`.doc`) — opens directly in Word / WPS for further editing
+
+**UI & productivity**
+
+- Four themes: Light / Dark / Sepia / GitHub
+- Focus mode (dim everything but the current block) and Typewriter mode (keep the current line centred)
+- Full-screen editing and emoji panel
+- Chinese interface (Vditor ships 9 language resources that can be enabled on demand)
+
+### ⌨️ Shortcuts
+
+| Action | macOS | Windows |
+| --- | --- | --- |
+| Save | `Cmd + S` | `Ctrl + S` |
+| Save as | `Cmd + Shift + S` | `Ctrl + Shift + S` |
+| New file | `Cmd + N` | `Ctrl + N` |
+| Open file | `Cmd + O` | `Ctrl + O` |
+| Open folder | `Cmd + Shift + O` | `Ctrl + Shift + O` |
+| Focus mode | `Cmd + Shift + F` | `Ctrl + Shift + F` |
+| Typewriter mode | `Cmd + Shift + T` | `Ctrl + Shift + T` |
+| Outline | `Cmd + Shift + L` | `Ctrl + Shift + L` |
+| Bold / Italic | `Cmd + B` / `Cmd + I` | `Ctrl + B` / `Ctrl + I` |
+
+### 🚀 Getting started
+
+**Download**: grab the installer for your platform from [Releases](../../releases).
+
+- macOS: `SuperMD Editor-<version>-arm64.dmg` (Apple silicon) / `SuperMD Editor-<version>.dmg` (Intel)
+- Windows: `SuperMD Editor-Setup-<version>.exe` (installer) / `SuperMD Editor <version>.exe` (portable)
+
+> The app is not code-signed. On macOS, if Gatekeeper blocks the first launch, choose "Open Anyway" under System Settings → Privacy & Security, or run `xattr -dr com.apple.quarantine "/Applications/SuperMD Editor.app"`.
+
+**From source**:
+
+```bash
+git clone git@github.com:lixia9/SuperMD-Editor.git
+cd SuperMD-Editor
+npm install
+npm start
+```
+
+**Package it yourself**:
+
+```bash
+npm run build            # macOS dmg
+npm run build -- --win   # Windows NSIS + portable
+```
+
+### ⚠️ Known limitations
+
+- This is a lightweight markup writing tool, not a professional typesetting system. Strict cross-referencing, academic publishing standards, and drag-to-adjust layout are out of scope.
+- `@@pagebreak` is a project-specific convention; other Markdown editors will show it as plain text.
+- The app is neither code-signed nor notarized, so the first launch requires manual approval.
+- Everything runs locally. No data is collected or uploaded.
+
+### 📄 License
+
+[MIT](./LICENSE) © 2026 李晓龙 (Xiaolong Li)

@@ -8,6 +8,7 @@ window.electronAPI = {
   exportHTML: (html, defaultName) => ipcRenderer.invoke('file:exportHTML', { html, defaultName }),
   exportPDF: (html, defaultName) => ipcRenderer.invoke('file:exportPDF', { html, defaultName }),
   exportWord: (html, defaultName) => ipcRenderer.invoke('file:exportWord', { html, defaultName }),
+  getExportStyles: (opts) => ipcRenderer.invoke('file:getExportStyles', opts),
   readDir: (dirPath) => ipcRenderer.invoke('fs:readDir', dirPath),
   readFile: (filePath) => ipcRenderer.invoke('fs:readFile', filePath),
   createFile: (dirPath, fileName) => ipcRenderer.invoke('fs:createFile', { dirPath, fileName }),

@@ -230,6 +230,43 @@ ipcMain.handle('file:exportWord', async (event, { html, defaultName }) => {
   return result.filePath;
 });
 
+// 导出用样式：读取本地 KaTeX / highlight.js / 内容主题 CSS，并把 KaTeX 字体内联成 data URI
+// 目的：导出的 HTML / PDF 完全自包含，公式与代码配色不依赖外部资源
+function inlineFonts(css, cssDir) {
+  return css.replace(/url\((['"]?)([^'")]+\.(woff2|woff|ttf|otf|eot))\1\)/gi, (m, q, rel) => {
+    const abs = path.resolve(cssDir, rel);
+    try {
+      const buf = fs.readFileSync(abs);
+      const ext = path.extname(abs).slice(1).toLowerCase();
+      const mime = { woff2: 'font/woff2', woff: 'font/woff', ttf: 'font/ttf', otf: 'font/otf', eot: 'application/vnd.ms-fontobject' }[ext] || 'application/octet-stream';
+      return `url(data:${mime};base64,${buf.toString('base64')})`;
+    } catch (e) {
+      return m;
+    }
+  });
+}
+
+ipcMain.handle('file:getExportStyles', async (event, { dark }) => {
+  try {
+    const dist = path.join(__dirname, 'node_modules', 'vditor', 'dist');
+    const read = (rel) => {
+      const abs = path.join(dist, rel);
+      if (!abs.startsWith(dist) || !fs.existsSync(abs)) return '';
+      return { css: fs.readFileSync(abs, 'utf-8'), dir: path.dirname(abs) };
+    };
+    let out = '';
+    const katex = read(path.join('js', 'katex', 'katex.min.css'));
+    if (katex) out += inlineFonts(katex.css, katex.dir) + '\n';
+    const hljs = read(path.join('js', 'highlight.js', 'styles', dark ? 'github-dark.min.css' : 'github.min.css'));
+    if (hljs) out += hljs.css + '\n';
+    const content = read(path.join('css', 'content-theme', dark ? 'dark.css' : 'light.css'));
+    if (content) out += content.css + '\n';
+    return { success: true, css: out };
+  } catch (err) {
+    return { success: false, error: err.message, css: '' };
+  }
+});
+
 // ---- 应用菜单 ----
 function buildMenu() {
   const isMac = process.platform === 'darwin';

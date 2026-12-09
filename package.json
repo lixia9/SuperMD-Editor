@@ -8,7 +8,10 @@
     "build": "unset ELECTRON_RUN_AS_NODE && electron-builder --mac",
     "build:dir": "unset ELECTRON_RUN_AS_NODE && electron-builder --mac --dir"
   },
-  "author": "TeleAgent",
+  "author": {
+    "name": "李晓龙",
+    "email": "380636311@qq.com"
+  },
   "license": "MIT",
   "devDependencies": {
     "electron": "^28.0.0",
@@ -55,5 +58,22 @@
       "artifactName": "${productName}-Setup-${version}.${ext}"
     }
   },
-  "productName": "SuperMD Editor"
+  "productName": "SuperMD Editor",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lixia9/SuperMD-Editor.git"
+  },
+  "bugs": {
+    "url": "https://github.com/lixia9/SuperMD-Editor/issues"
+  },
+  "homepage": "https://github.com/lixia9/SuperMD-Editor#readme",
+  "keywords": [
+    "markdown",
+    "editor",
+    "typora",
+    "wysiwyg",
+    "electron",
+    "vditor",
+    "markdown-editor"
+  ]
 }

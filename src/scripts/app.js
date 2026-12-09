@@ -458,9 +458,21 @@ class App {
           markdown: { toc: false, footnotes: true, autoSpace: true },
           math: { engine: 'KaTeX' },
           after: () => {
-            const html = holder.innerHTML;
-            document.body.removeChild(holder);
-            resolve(html);
+            // Vditor.preview 的 after 早于 KaTeX / hljs 完成，轮询等待渲染结果再取 HTML
+            const t0 = Date.now();
+            const needMath = /\$\$|katex/i.test(md);
+            const finish = () => {
+              const html = holder.innerHTML;
+              document.body.removeChild(holder);
+              resolve(html);
+            };
+            const poll = () => {
+              const mathOk = !needMath || holder.querySelector('.katex');
+              const codeOk = !holder.querySelector('pre code') || holder.querySelector('.hljs-tag, .hljs-keyword, .hljs-string, .hljs-title, .hljs-built_in, .hljs-comment, .hljs-number, .hljs-literal');
+              if ((mathOk && codeOk) || Date.now() - t0 > 6000) return finish();
+              setTimeout(poll, 150);
+            };
+            poll();
           },
         });
       } catch (e) {
@@ -480,6 +492,12 @@ class App {
     const isDark = this.currentTheme === 'dark';
     const bg = isDark ? '#1e1e1e' : '#ffffff';
     const fg = isDark ? '#d4d4d4' : '#1f2328';
+    // 内联 KaTeX / highlight.js / 内容主题样式，让导出文件自包含且公式、代码配色正确
+    let extCss = '';
+    try {
+      const st = await window.electronAPI.getExportStyles({ dark: isDark });
+      if (st && st.success) extCss = st.css;
+    } catch (e) { console.warn('导出样式读取失败，将仅使用基础样式:', e.message); }
     return `<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -487,6 +505,7 @@ class App {
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${this.escapeHTML(this.currentFileName)}</title>
 <style>
+${extCss}
 @page { margin: 18mm 16mm; }
 body { max-width: 820px; margin: 40px auto; padding: 0 24px;
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
@@ -501,7 +520,9 @@ blockquote { border-left: 3px solid ${isDark ? '#555' : '#d0d7de'}; padding-left
 </style>
 </head>
 <body>
+<div class="vditor-reset">
 ${body}
+</div>
 </body>
 </html>`;
   }
