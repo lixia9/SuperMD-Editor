@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SuperMD Editor</title>
+
+  <!-- Vditor 主样式（IR 即时渲染 + 工具栏 + 大纲） -->
+  <link rel="stylesheet" href="../node_modules/vditor/dist/index.css">
+  <!-- 应用外壳布局样式 -->
+  <link rel="stylesheet" href="styles/main.css">
+  <!-- 主题（CSS 变量，驱动外壳与编辑区配色） -->
+  <link rel="stylesheet" href="styles/themes/light.css" id="theme-light">
+  <link rel="stylesheet" href="styles/themes/dark.css" id="theme-dark" disabled>
+  <link rel="stylesheet" href="styles/themes/sepia.css" id="theme-sepia" disabled>
+  <link rel="stylesheet" href="styles/themes/github.css" id="theme-github" disabled>
+
+  <!-- Vditor 运行时 -->
+  <script>
+    // 非 macOS（Windows/Linux）用原生标题栏，收窄顶部留白、隐藏自定义拖拽条
+    if (!/Mac|iPhone|iPad/.test(navigator.platform)) document.documentElement.classList.add('non-mac');
+  </script>
+  <script src="../node_modules/vditor/dist/index.min.js"></script>
+</head>
+<body>
+  <!-- 全局错误提示（启动排查用，正常运行时不出现） -->
+  <div id="error-display" style="display:none;position:fixed;top:40px;left:50%;transform:translateX(-50%);background:#ff4444;color:#fff;padding:12px 20px;border-radius:8px;z-index:99999;font-size:13px;max-width:600px;word-break:break-all;"></div>
+  <script>
+    window.addEventListener('error', function(e) {
+      var el = document.getElementById('error-display');
+      el.style.display = 'block';
+      el.textContent = '错误: ' + e.message + ' (文件:' + (e.filename||'?') + ' 行:' + (e.lineno||'?') + ')';
+      console.error('Global error:', e);
+    });
+  </script>
+
+  <!-- macOS 标题栏拖拽区域 -->
+  <div id="drag-region"></div>
+
+  <!-- 侧边栏（文件树） -->
+  <div id="sidebar" class="sidebar">
+    <div class="sidebar-header">
+      <span class="sidebar-title">文件</span>
+      <div class="sidebar-actions">
+        <button class="sidebar-btn" id="btn-open-file" title="打开文件 (Cmd+O)">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2.5 9.5V12a1.5 1.5 0 0 0 1.5 1.5h8A1.5 1.5 0 0 0 13.5 12V9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M8 10.5V2.5M5 5.5 8 2.5l3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="sidebar-btn" id="btn-new-file" title="新建文件 (Cmd+N)">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8.5 1.5H3.5a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1V5.5L8.5 1.5z" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.5v4h4" stroke="currentColor" stroke-width="1.5"/><path d="M8 7.5v5M5.5 10h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+        <button class="sidebar-btn" id="btn-open-folder" title="打开文件夹 (Cmd+Shift+O)">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M1.5 3a1 1 0 0 1 1-1h4l2 2h5.5a1 1 0 0 1 1 1V13a1 1 0 0 1-1 1H2.5a1 1 0 0 1-1-1V3z" stroke="currentColor" stroke-width="1.5"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="file-tree" class="file-tree">
+      <div class="empty-state">点击文件夹按钮打开目录</div>
+    </div>
+    <div class="sidebar-footer">
+      <span id="current-folder-name">未打开文件夹</span>
+    </div>
+  </div>
+
+  <!-- 主编辑区 -->
+  <div id="main-area" class="main-area">
+    <!-- 顶部精简栏：文档信息 + 右侧全局操作（Markdown 格式化由 Vditor 工具栏承担） -->
+    <div id="toolbar" class="toolbar">
+      <div class="toolbar-left">
+        <span id="doc-title" class="doc-title">未命名.md</span>
+        <span id="save-status" class="save-status"></span>
+      </div>
+      <div class="toolbar-right">
+        <select id="theme-select" class="theme-select" title="切换主题">
+          <option value="light">亮色</option>
+          <option value="dark">暗色</option>
+          <option value="sepia">护眼</option>
+          <option value="github">GitHub</option>
+        </select>
+        <button class="toolbar-btn" id="btn-focus-mode" title="专注模式 (Cmd+Shift+F)">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.5 1.5M11.5 11.5L13 13M3 13l1.5-1.5M11.5 4.5L13 3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+        </button>
+        <button class="toolbar-btn" id="btn-typewriter" title="打字机模式 (Cmd+Shift+T)">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1.5" y="3" width="13" height="10" rx="1" stroke="currentColor" stroke-width="1.5"/><path d="M4 6h8M4 8h5M4 10h3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        </button>
+        <button class="toolbar-btn" id="btn-export-html" title="导出 HTML">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 2v12h12V2H2zM5 5h6M5 8h6M5 11h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+        <button class="toolbar-btn" id="btn-export-pdf" title="导出 PDF（@@pagebreak 分页）">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 1.5h5L13 5v9.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2.5a1 1 0 0 1 1-1z" stroke="currentColor" stroke-width="1.5"/><path d="M9 1.5V5h4M6 9h4M6 11.5h4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        </button>
+        <button class="toolbar-btn" id="btn-export-word" title="导出 Word (.doc)">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3.5 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z" stroke="currentColor" stroke-width="1.5"/><path d="M5 5.5 6.5 11 8 7.5 9.5 11 11 5.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- 编辑器挂载点：Vditor 会在其中渲染自己的工具栏 + IR 编辑区 + 大纲 -->
+    <div id="editor-container" class="editor-container">
+      <div id="vditor"></div>
+    </div>
+  </div>
+
+  <!-- 右键菜单（文件树用） -->
+  <div id="context-menu" class="context-menu" style="display:none">
+    <div class="context-item" data-action="rename">重命名</div>
+    <div class="context-item" data-action="delete">删除</div>
+  </div>
+
+  <!-- 自定义输入框（新建/重命名用） -->
+  <div id="prompt-overlay" style="display:none">
+    <div id="prompt-dialog">
+      <div id="prompt-message"></div>
+      <input type="text" id="prompt-text-input">
+      <div class="prompt-buttons">
+        <button id="prompt-cancel">取消</button>
+        <button id="prompt-ok">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 应用脚本 -->
+  <script src="scripts/sidebar.js"></script>
+  <script src="scripts/app.js"></script>
+</body>
+</html>

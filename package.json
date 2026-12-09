@@ -1,0 +1,59 @@
+{
+  "name": "super-md-editor",
+  "version": "1.0.0",
+  "description": "SuperMD Editor - a Typora-like Markdown editor for Mac",
+  "main": "main.js",
+  "scripts": {
+    "start": "unset ELECTRON_RUN_AS_NODE && electron .",
+    "build": "unset ELECTRON_RUN_AS_NODE && electron-builder --mac",
+    "build:dir": "unset ELECTRON_RUN_AS_NODE && electron-builder --mac --dir"
+  },
+  "author": "TeleAgent",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "electron-builder": "^24.9.1"
+  },
+  "dependencies": {
+    "highlight.js": "^11.9.0",
+    "katex": "^0.16.9",
+    "markdown-it": "^14.0.0",
+    "vditor": "^3.10.9"
+  },
+  "build": {
+    "appId": "com.teleagent.mdeditor",
+    "productName": "SuperMD Editor",
+    "directories": {
+      "output": "dist"
+    },
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": [
+        "dmg"
+      ],
+      "icon": "build/icon.icns",
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*",
+      "node_modules/**/*"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "artifactName": "${productName}-Setup-${version}.${ext}"
+    }
+  },
+  "productName": "SuperMD Editor"
+}

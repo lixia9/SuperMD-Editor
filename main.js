@@ -1,0 +1,372 @@
+const { app, BrowserWindow, ipcMain, dialog, Menu } = require('electron');
+const path = require('path');
+const fs = require('fs');
+
+let mainWindow;
+
+function createWindow() {
+  const isMac = process.platform === 'darwin';
+  mainWindow = new BrowserWindow({
+    width: 1200,
+    height: 800,
+    minWidth: 800,
+    minHeight: 600,
+    ...(isMac ? { titleBarStyle: 'hiddenInset', trafficLightPosition: { x: 12, y: 12 } } : {}),
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: false,
+      nodeIntegration: true
+    }
+  });
+
+  mainWindow.loadFile(path.join(__dirname, 'src', 'index.html'));
+  mainWindow.setMenuBarVisibility(false);
+
+  // 把渲染层日志/错误转发到主进程终端，便于排查（可用环境变量 MD_EDITOR_DEBUG=1 打开 DevTools）
+  mainWindow.webContents.on('console-message', (e, level, message, line, sourceId) => {
+    if (process.env.MD_EDITOR_DEBUG) {
+      console.log(`[renderer:${level}] ${message} (${sourceId}:${line})`);
+    }
+  });
+  mainWindow.webContents.on('did-fail-load', (e, code, desc, url) => {
+    console.error('[did-fail-load]', code, desc, url);
+  });
+  mainWindow.webContents.on('render-process-gone', (e, details) => {
+    console.error('[render-process-gone]', details);
+  });
+  if (process.env.MD_EDITOR_DEBUG) mainWindow.webContents.openDevTools();
+
+}
+
+// ---- IPC: 文件系统操作 ----
+
+// 打开文件选择对话框
+ipcMain.handle('dialog:openFile', async () => {
+  const result = await dialog.showOpenDialog(mainWindow, {
+    properties: ['openFile'],
+    filters: [{ name: 'Markdown', extensions: ['md', 'markdown', 'txt'] }]
+  });
+  if (result.canceled) return null;
+  const filePath = result.filePaths[0];
+  const content = fs.readFileSync(filePath, 'utf-8');
+  return { path: filePath, content };
+});
+
+// 打开文件夹
+ipcMain.handle('dialog:openFolder', async () => {
+  const result = await dialog.showOpenDialog(mainWindow, {
+    properties: ['openDirectory']
+  });
+  if (result.canceled) return null;
+  return result.filePaths[0];
+});
+
+// 保存文件
+ipcMain.handle('file:save', async (event, { path: filePath, content }) => {
+  fs.writeFileSync(filePath, content, 'utf-8');
+  return true;
+});
+
+// 另存为
+ipcMain.handle('file:saveAs', async (event, content) => {
+  const result = await dialog.showSaveDialog(mainWindow, {
+    defaultPath: 'untitled.md',
+    filters: [{ name: 'Markdown', extensions: ['md'] }]
+  });
+  if (result.canceled) return null;
+  fs.writeFileSync(result.filePath, content, 'utf-8');
+  return result.filePath;
+});
+
+// 读取目录内容
+ipcMain.handle('fs:readDir', async (event, dirPath) => {
+  try {
+    const entries = fs.readdirSync(dirPath, { withFileTypes: true });
+    const files = entries
+      .filter(e => !e.name.startsWith('.') && !['node_modules', 'dist', '.git'].includes(e.name))
+      .map(e => ({
+        name: e.name,
+        path: path.join(dirPath, e.name),
+        isDirectory: e.isDirectory()
+      }))
+      .sort((a, b) => {
+        if (a.isDirectory !== b.isDirectory) return a.isDirectory ? -1 : 1;
+        return a.name.localeCompare(b.name, 'zh');
+      });
+    return { success: true, files, dirPath };
+  } catch (err) {
+    return { success: false, error: err.message };
+  }
+});
+
+// 读取文件内容
+ipcMain.handle('fs:readFile', async (event, filePath) => {
+  try {
+    const content = fs.readFileSync(filePath, 'utf-8');
+    return { success: true, content };
+  } catch (err) {
+    return { success: false, error: err.message };
+  }
+});
+
+// 创建新文件
+ipcMain.handle('fs:createFile', async (event, { dirPath, fileName }) => {
+  const filePath = path.join(dirPath, fileName);
+  if (fs.existsSync(filePath)) return { success: false, error: '文件已存在' };
+  fs.writeFileSync(filePath, '', 'utf-8');
+  return { success: true, path: filePath };
+});
+
+// 创建新文件夹
+ipcMain.handle('fs:createDir', async (event, { dirPath, dirName }) => {
+  const dirPath2 = path.join(dirPath, dirName);
+  if (fs.existsSync(dirPath2)) return { success: false, error: '文件夹已存在' };
+  fs.mkdirSync(dirPath2);
+  return { success: true, path: dirPath2 };
+});
+
+// 重命名
+ipcMain.handle('fs:rename', async (event, { oldPath, newPath }) => {
+  try {
+    fs.renameSync(oldPath, newPath);
+    return { success: true };
+  } catch (err) {
+    return { success: false, error: err.message };
+  }
+});
+
+// 删除
+ipcMain.handle('fs:delete', async (event, filePath) => {
+  try {
+    if (fs.statSync(filePath).isDirectory()) {
+      fs.rmSync(filePath, { recursive: true });
+    } else {
+      fs.unlinkSync(filePath);
+    }
+    return { success: true };
+  } catch (err) {
+    return { success: false, error: err.message };
+  }
+});
+
+// 检查路径是否存在
+ipcMain.handle('fs:exists', async (event, filePath) => {
+  return fs.existsSync(filePath);
+});
+
+// 保存图片等资源到文档同级 assets/ 目录
+ipcMain.handle('file:saveAsset', async (event, { baseDir, name, data }) => {
+  try {
+    const assetsDir = path.join(baseDir, 'assets');
+    if (!fs.existsSync(assetsDir)) fs.mkdirSync(assetsDir, { recursive: true });
+    // 清洗文件名，保留扩展名，避免覆盖
+    const ext = path.extname(name);
+    const base = (name.replace(ext, '') || 'image').replace(/[^\w\u4e00-\u9fa5-]/g, '_');
+    let target = path.join(assetsDir, base + ext);
+    let n = 1;
+    while (fs.existsSync(target)) {
+      target = path.join(assetsDir, `${base}-${n}${ext}`);
+      n++;
+    }
+    fs.writeFileSync(target, Buffer.from(data));
+    return { success: true, path: target, relative: 'assets/' + path.basename(target) };
+  } catch (err) {
+    return { success: false, error: err.message };
+  }
+});
+
+// 未命名文档时图片的兜底存放目录（用户桌面）
+ipcMain.handle('file:getAssetsDir', async () => {
+  try {
+    return app.getPath('desktop');
+  } catch (err) {
+    return null;
+  }
+});
+
+// 导出 HTML
+ipcMain.handle('file:exportHTML', async (event, { html, defaultName }) => {
+  const result = await dialog.showSaveDialog(mainWindow, {
+    defaultPath: defaultName || 'export.html',
+    filters: [{ name: 'HTML', extensions: ['html'] }]
+  });
+  if (result.canceled) return null;
+  fs.writeFileSync(result.filePath, html, 'utf-8');
+  return result.filePath;
+});
+
+// 导出 PDF
+ipcMain.handle('file:exportPDF', async (event, { html, defaultName }) => {
+  const result = await dialog.showSaveDialog(mainWindow, {
+    defaultPath: defaultName || 'export.pdf',
+    filters: [{ name: 'PDF', extensions: ['pdf'] }]
+  });
+  if (result.canceled) return null;
+  // 使用隐藏窗口打印 PDF
+  const win = new BrowserWindow({
+    show: false,
+    webPreferences: { offscreen: true }
+  });
+  win.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html));
+  await new Promise(resolve => win.webContents.once('did-finish-load', resolve));
+  const pdfData = await win.webContents.printToPDF({
+    marginsType: 0,
+    printBackground: true,
+    pageSize: 'A4'
+  });
+  fs.writeFileSync(result.filePath, pdfData);
+  win.close();
+  return result.filePath;
+});
+
+// 导出 Word（HTML 存为 .doc，Word/WPS 可直接打开编辑）
+ipcMain.handle('file:exportWord', async (event, { html, defaultName }) => {
+  const result = await dialog.showSaveDialog(mainWindow, {
+    defaultPath: defaultName || 'export.doc',
+    filters: [{ name: 'Word', extensions: ['doc'] }]
+  });
+  if (result.canceled) return null;
+  fs.writeFileSync(result.filePath, html, 'utf-8');
+  return result.filePath;
+});
+
+// ---- 应用菜单 ----
+function buildMenu() {
+  const isMac = process.platform === 'darwin';
+  const template = [
+    ...(isMac ? [{
+      label: app.name,
+      submenu: [
+        { role: 'about' },
+        { type: 'separator' },
+        { role: 'services' },
+        { type: 'separator' },
+        { role: 'hide' },
+        { role: 'hideOthers' },
+        { role: 'unhide' },
+        { type: 'separator' },
+        { role: 'quit' }
+      ]
+    }] : []),
+    {
+      label: '文件',
+      submenu: [
+        {
+          label: '新建文件',
+          accelerator: 'Cmd+N',
+          click: () => mainWindow.webContents.send('menu:newFile')
+        },
+        {
+          label: '打开文件...',
+          accelerator: 'Cmd+O',
+          click: () => mainWindow.webContents.send('menu:openFile')
+        },
+        {
+          label: '打开文件夹...',
+          accelerator: 'Cmd+Shift+O',
+          click: () => mainWindow.webContents.send('menu:openFolder')
+        },
+        { type: 'separator' },
+        {
+          label: '保存',
+          accelerator: 'Cmd+S',
+          click: () => mainWindow.webContents.send('menu:save')
+        },
+        {
+          label: '另存为...',
+          accelerator: 'Cmd+Shift+S',
+          click: () => mainWindow.webContents.send('menu:saveAs')
+        },
+        { type: 'separator' },
+        {
+          label: '导出 HTML',
+          click: () => mainWindow.webContents.send('menu:exportHTML')
+        },
+        {
+          label: '导出 PDF',
+          click: () => mainWindow.webContents.send('menu:exportPDF')
+        },
+        {
+          label: '导出 Word',
+          click: () => mainWindow.webContents.send('menu:exportWord')
+        },
+        ...(isMac ? [{ role: 'close' }] : [{ role: 'quit' }])
+      ]
+    },
+    {
+      label: '编辑',
+      submenu: [
+        { role: 'undo' },
+        { role: 'redo' },
+        { type: 'separator' },
+        { role: 'cut' },
+        { role: 'copy' },
+        { role: 'paste' },
+        { role: 'selectAll' }
+      ]
+    },
+    {
+      label: '视图',
+      submenu: [
+        {
+          label: '专注模式',
+          accelerator: 'Cmd+Shift+F',
+          click: () => mainWindow.webContents.send('menu:focusMode')
+        },
+        {
+          label: '打字机模式',
+          accelerator: 'Cmd+Shift+T',
+          click: () => mainWindow.webContents.send('menu:typewriterMode')
+        },
+        {
+          label: '大纲 / 目录',
+          accelerator: 'Cmd+Shift+L',
+          click: () => mainWindow.webContents.send('menu:outline')
+        },
+        {
+          label: '主题',
+          submenu: [
+            { label: '亮色', click: () => mainWindow.webContents.send('menu:theme', 'light') },
+            { label: '暗色', click: () => mainWindow.webContents.send('menu:theme', 'dark') },
+            { label: '护眼', click: () => mainWindow.webContents.send('menu:theme', 'sepia') },
+            { label: 'GitHub', click: () => mainWindow.webContents.send('menu:theme', 'github') }
+          ]
+        },
+        { type: 'separator' },
+        { role: 'reload' },
+        { role: 'toggleDevTools' },
+        { type: 'separator' },
+        { role: 'togglefullscreen' }
+      ]
+    },
+    {
+      label: '帮助',
+      submenu: [
+        {
+          label: '关于',
+          click: () => {
+            dialog.showMessageBox(mainWindow, {
+              type: 'info',
+              title: '关于 SuperMD Editor',
+              message: 'SuperMD Editor v1.0.0',
+              detail: '作者：李晓龙\n邮箱：380636311@qq.com'
+            });
+          }
+        }
+      ]
+    }
+  ];
+  Menu.setApplicationMenu(Menu.buildFromTemplate(template));
+}
+
+app.whenReady().then(() => {
+  createWindow();
+  buildMenu();
+  app.on('activate', () => {
+    if (BrowserWindow.getAllWindows().length === 0) createWindow();
+  });
+});
+
+app.on('window-all-closed', () => {
+  if (process.platform !== 'darwin') app.quit();
+});

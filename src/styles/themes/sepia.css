@@ -1,0 +1,27 @@
+/* 护眼主题 */
+[data-theme="sepia"] {
+  --sidebar-bg: #f4ecd8;
+  --main-bg: #f4ecd8;
+  --text-primary: #3b3b3b;
+  --text-secondary: #6b5d4f;
+  --text-tertiary: #9b8d7f;
+  --border-color: #d9cbb0;
+  --hover-bg: rgba(139,115,85,0.1);
+  --active-bg: rgba(139,115,85,0.15);
+  --active-color: #8b7355;
+  --code-bg: #e8dfc8;
+  --code-color: #8b5e3c;
+  --codeblock-bg: #ede2c8;
+  --codeblock-color: #3b3b3b;
+  --quote-border: #c4ad7f;
+  --quote-bg: #f0e8d4;
+  --table-header-bg: #e8dfc8;
+  --link-color: #8b5e3c;
+  --menu-bg: #f4ecd8;
+  --input-bg: #faf5e8;
+  --scrollbar-thumb: #c4ad7f;
+  --success-color: #6b8e23;
+  --warning-color: #cd853f;
+  background: var(--main-bg);
+  color: var(--text-primary);
+}

@@ -1,0 +1,27 @@
+/* 暗色主题 */
+[data-theme="dark"] {
+  --sidebar-bg: #1e1e1e;
+  --main-bg: #1e1e1e;
+  --text-primary: #d4d4d4;
+  --text-secondary: #888888;
+  --text-tertiary: #666666;
+  --border-color: #333333;
+  --hover-bg: rgba(255,255,255,0.06);
+  --active-bg: rgba(255,255,255,0.1);
+  --active-color: #4fc3f7;
+  --code-bg: #2d2d2d;
+  --code-color: #ce9178;
+  --codeblock-bg: #1e1e1e;
+  --codeblock-color: #d4d4d4;
+  --quote-border: #555555;
+  --quote-bg: #252525;
+  --table-header-bg: #2a2a2a;
+  --link-color: #4fc3f7;
+  --menu-bg: #2d2d2d;
+  --input-bg: #252525;
+  --scrollbar-thumb: #444444;
+  --success-color: #4ec9b0;
+  --warning-color: #dcdcaa;
+  background: var(--main-bg);
+  color: var(--text-primary);
+}

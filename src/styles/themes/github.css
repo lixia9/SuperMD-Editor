@@ -1,0 +1,27 @@
+/* GitHub 主题 */
+[data-theme="github"] {
+  --sidebar-bg: #f6f8fa;
+  --main-bg: #ffffff;
+  --text-primary: #24292f;
+  --text-secondary: #57606a;
+  --text-tertiary: #8c959f;
+  --border-color: #d0d7de;
+  --hover-bg: #eaeef2;
+  --active-bg: #ddf4ff;
+  --active-color: #0969da;
+  --code-bg: #eff1f3;
+  --code-color: #cf222e;
+  --codeblock-bg: #f6f8fa;
+  --codeblock-color: #24292f;
+  --quote-border: #d0d7de;
+  --quote-bg: #f6f8fa;
+  --table-header-bg: #f6f8fa;
+  --link-color: #0969da;
+  --menu-bg: #ffffff;
+  --input-bg: #ffffff;
+  --scrollbar-thumb: #c0c0c0;
+  --success-color: #1a7f37;
+  --warning-color: #9a6700;
+  background: var(--main-bg);
+  color: var(--text-primary);
+}
