@@ -103,10 +103,10 @@ $$
 
 | 平台 | 文件 | 说明 |
 | --- | --- | --- |
-| macOS (Apple 芯片) | `SuperMD Editor-1.0.0-arm64.dmg` | M1/M2/M3/M4 机型，拖入「应用程序」即可 |
-| macOS (Intel) | `SuperMD Editor-1.0.0.dmg` | 2020 年及更早的 Intel 机型 |
-| Windows x64 | `SuperMD Editor-Setup-1.0.0.exe` | 安装版：向导安装，可选目录、创建桌面快捷方式 |
-| Windows x64 | `SuperMD Editor 1.0.0.exe` | 便携版：双击即用，无需安装 |
+| macOS (Apple 芯片) | `SuperMD.Editor-1.0.0-arm64.dmg` | M1/M2/M3/M4 机型，拖入「应用程序」即可 |
+| macOS (Intel) | `SuperMD.Editor-1.0.0-intel.dmg` | 2020 年及更早的 Intel 机型 |
+| Windows x64 | `SuperMD.Editor-Setup-1.0.0.exe` | 安装版：向导安装，可选目录、创建桌面快捷方式 |
+| Windows x64 | `SuperMD.Editor.1.0.0.exe` | 便携版：双击即用，无需安装 |
 
 > **首次打开被拦截？** 本应用未做代码签名与公证。macOS 上请在「系统设置 → 隐私与安全性」点「仍要打开」，或执行：
 >
@@ -119,7 +119,7 @@ $$
 **从源码运行**：
 
 ```bash
-git clone git@github.com:lixia9/SuperMD-Editor.git
+git clone https://github.com/lixia9/SuperMD-Editor.git
 cd SuperMD-Editor
 npm install
 npm start
@@ -228,10 +228,10 @@ Formulas, syntax highlighting and diagram engines are all bundled locally — **
 
 | Platform | File | Notes |
 | --- | --- | --- |
-| macOS (Apple silicon) | `SuperMD Editor-1.0.0-arm64.dmg` | For M1/M2/M3/M4 — drag into Applications |
-| macOS (Intel) | `SuperMD Editor-1.0.0.dmg` | For Intel Macs (2020 and earlier) |
-| Windows x64 | `SuperMD Editor-Setup-1.0.0.exe` | Installer with desktop shortcut |
-| Windows x64 | `SuperMD Editor 1.0.0.exe` | Portable — double-click, no install |
+| macOS (Apple silicon) | `SuperMD.Editor-1.0.0-arm64.dmg` | For M1/M2/M3/M4 — drag into Applications |
+| macOS (Intel) | `SuperMD.Editor-1.0.0-intel.dmg` | For Intel Macs (2020 and earlier) |
+| Windows x64 | `SuperMD.Editor-Setup-1.0.0.exe` | Installer with desktop shortcut |
+| Windows x64 | `SuperMD.Editor.1.0.0.exe` | Portable — double-click, no install |
 
 > **Blocked on first launch?** The app is neither code-signed nor notarized. On macOS, choose "Open Anyway" under System Settings → Privacy & Security, or run:
 >
@@ -244,7 +244,7 @@ Formulas, syntax highlighting and diagram engines are all bundled locally — **
 **From source**:
 
 ```bash
-git clone git@github.com:lixia9/SuperMD-Editor.git
+git clone https://github.com/lixia9/SuperMD-Editor.git
 cd SuperMD-Editor
 npm install
 npm start
