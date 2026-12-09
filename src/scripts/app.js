@@ -1,5 +1,5 @@
 /**
- * 应用主逻辑：基于 Vditor 的 IR（即时渲染 / Typora 同款）编辑内核
+ * 应用主逻辑：基于 Vditor 的 IR（即时渲染）编辑内核
  * 负责：编辑、工具栏、主题、专注/打字机、自动保存、导出、图片落地、文件操作
  */
 class App {
@@ -64,7 +64,7 @@ class App {
       outline: { enable: false, position: 'left' },
       cache: { enable: false },
       counter: { enable: false },
-      // 顶栏工具按钮：覆盖 Typora 常见格式化 + 编辑模式 + 大纲
+      // 顶栏工具按钮：常见格式化 + 编辑模式 + 大纲
       toolbar: [
         'head', 'bold', 'italic', 'strike', '|',
         'line-code', 'code', 'inline-code', '|',
@@ -170,7 +170,7 @@ class App {
     if (ew) ew.addEventListener('click', () => this.exportWord());
   }
 
-  // ===== 快捷键（与 Typora 对齐）=====
+  // ===== 快捷键 =====
   bindShortcuts() {
     document.addEventListener('keydown', (e) => {
       const mod = e.metaKey || e.ctrlKey;

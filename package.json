@@ -1,7 +1,7 @@
 {
   "name": "super-md-editor",
   "version": "1.0.0",
-  "description": "SuperMD Editor - a Typora-like Markdown editor for Mac",
+  "description": "SuperMD Editor - a WYSIWYG Markdown editor for macOS and Windows",
   "main": "main.js",
   "scripts": {
     "start": "unset ELECTRON_RUN_AS_NODE && electron .",
@@ -70,7 +70,7 @@
   "keywords": [
     "markdown",
     "editor",
-    "typora",
+    
     "wysiwyg",
     "electron",
     "vditor",

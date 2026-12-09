@@ -1,6 +1,6 @@
 # SuperMD Editor
 
-> 一个类 Typora 的所见即所得 Markdown 编辑器 · A Typora-like WYSIWYG Markdown editor
+> 所见即所得的 Markdown 编辑器 · A WYSIWYG Markdown editor
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 ![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Windows-lightgrey)
@@ -11,7 +11,7 @@
 
 **SuperMD Editor** 是一款本地运行、开箱即用的所见即所得 Markdown 编辑器，基于 **Electron + [Vditor](https://github.com/Vanessa219/vditor) IR（即时渲染）内核**。
 
-它复刻了 Typora 最核心的体验：**光标停在哪个块，就只显示那个块的 Markdown 语法标记；光标离开，立刻渲染成排版结果**。没有左右分屏的割裂感，也不需要切换到「源码模式」才能改内容。
+**光标停在哪个块，就只显示那个块的 Markdown 语法标记；光标离开，立刻渲染成排版结果。** 写的是纯文本，看到的就是最终效果 —— 没有左右分屏的割裂感，也不需要切换到「源码模式」才能改内容。
 
 公式、代码高亮、图表引擎全部打包在本机，**断网也能正常使用**。
 
@@ -21,7 +21,7 @@
 
 | 能力 | 说明 |
 | --- | --- |
-| 即时渲染（IR） | Typora 同款体验，光标处显示语法、离开即渲染 |
+| 即时渲染（IR） | 光标处显示语法标记、离开即渲染，全程无需切换模式 |
 | 所见即所得 / 分屏 | 工具栏一键切换三种编辑模式 |
 | 标题 / 粗斜体 / 删除线 / 行内代码 / 引用 / 列表 / 任务列表 / 表格 / 分割线 | 工具栏 + 快捷键全覆盖 |
 | 代码块高亮 | highlight.js，支持各主流语言 |
@@ -99,14 +99,16 @@ $$
 
 ### 🚀 下载与安装
 
-👉 **[Releases 页面下载](https://github.com/lixia9/SuperMD-Editor/releases/latest)** · [查看全部版本](https://github.com/lixia9/SuperMD-Editor/releases)
+**点击文件名即可直接开始下载**，无需先进入 Releases 页面：
 
-| 平台 | 文件 | 说明 |
-| --- | --- | --- |
-| macOS (Apple 芯片) | `SuperMD.Editor-1.0.0-arm64.dmg` | M1/M2/M3/M4 机型，拖入「应用程序」即可 |
-| macOS (Intel) | `SuperMD.Editor-1.0.0-intel.dmg` | 2020 年及更早的 Intel 机型 |
-| Windows x64 | `SuperMD.Editor-Setup-1.0.0.exe` | 安装版：向导安装，可选目录、创建桌面快捷方式 |
-| Windows x64 | `SuperMD.Editor.1.0.0.exe` | 便携版：双击即用，无需安装 |
+| 平台 | 点击下载 | 大小 | 说明 |
+| --- | --- | --- | --- |
+| macOS · Apple 芯片 | **[SuperMD.Editor-1.0.0-arm64.dmg](https://github.com/lixia9/SuperMD-Editor/releases/download/v1.0.0/SuperMD.Editor-1.0.0-arm64.dmg)** | 98 MB | M1/M2/M3/M4 机型，拖入「应用程序」即可 |
+| macOS · Intel | **[SuperMD.Editor-1.0.0-intel.dmg](https://github.com/lixia9/SuperMD-Editor/releases/download/v1.0.0/SuperMD.Editor-1.0.0-intel.dmg)** | 103 MB | 2020 年及更早的 Intel 机型 |
+| Windows x64 · 安装版 | **[SuperMD.Editor-Setup-1.0.0.exe](https://github.com/lixia9/SuperMD-Editor/releases/download/v1.0.0/SuperMD.Editor-Setup-1.0.0.exe)** | 79 MB | 向导安装，可选目录、创建桌面快捷方式 |
+| Windows x64 · 便携版 | **[SuperMD.Editor.1.0.0.exe](https://github.com/lixia9/SuperMD-Editor/releases/download/v1.0.0/SuperMD.Editor.1.0.0.exe)** | 79 MB | 双击即用，无需安装 |
+
+历史版本见 **[Releases](https://github.com/lixia9/SuperMD-Editor/releases)** · 最新版直达 **[releases/latest](https://github.com/lixia9/SuperMD-Editor/releases/latest)**。
 
 > **首次打开被拦截？** 本应用未做代码签名与公证。macOS 上请在「系统设置 → 隐私与安全性」点「仍要打开」，或执行：
 >
@@ -146,7 +148,7 @@ SuperMD-Editor/
     │   ├── app.js       # 应用主逻辑：Vditor 配置、主题、导出、图片落地
     │   └── sidebar.js   # 文件树：目录加载、展开、新建、右键菜单
     └── styles/
-        ├── main.css     # 外壳布局与 Typora 化样式
+        ├── main.css     # 外壳布局与纸面排版样式
         └── themes/      # 亮色 / 暗色 / 护眼 / GitHub
 ```
 
@@ -160,7 +162,7 @@ SuperMD-Editor/
 ### 🙏 致谢
 
 - [Vditor](https://github.com/Vanessa219/vditor) —— 即时渲染编辑内核
-- [Typora](https://typora.io) —— 所见即所得 Markdown 编辑体验的开创者
+- 所见即所得 Markdown 编辑器这一形态的众多先行者
 - [KaTeX](https://katex.org) / [highlight.js](https://highlightjs.org) / [Mermaid](https://mermaid.js.org)
 
 ### 📄 许可
@@ -173,7 +175,7 @@ SuperMD-Editor/
 
 **SuperMD Editor** is a local, batteries-included WYSIWYG Markdown editor built on **Electron + the [Vditor](https://github.com/Vanessa219/vditor) Instant Rendering (IR) engine**.
 
-It recreates Typora's core experience: **the block under your cursor shows its Markdown syntax; the moment the cursor leaves, it renders into formatted output.** No split-pane context switching, no "source mode" needed to edit content.
+**The block under your cursor shows its Markdown syntax; the moment the cursor leaves, it renders into formatted output.** You write plain text and see the final result — no split-pane context switching, no "source mode" needed to edit content.
 
 Formulas, syntax highlighting and diagram engines are all bundled locally — **it works fully offline**.
 
@@ -181,7 +183,7 @@ Formulas, syntax highlighting and diagram engines are all bundled locally — **
 
 **Editing engine**
 
-- Instant Rendering (IR) — Typora-style: syntax at the caret, rendered everywhere else
+- Instant Rendering (IR) — syntax at the caret, rendered everywhere else, no mode switching
 - Three modes: Instant Rendering / WYSIWYG / Split preview
 - Headings, bold, italic, strikethrough, inline code, blockquote, lists, task lists, tables, horizontal rule — via toolbar and shortcuts
 - Code highlighting with highlight.js
@@ -224,14 +226,16 @@ Formulas, syntax highlighting and diagram engines are all bundled locally — **
 
 ### 🚀 Download & install
 
-👉 **[Download from Releases](https://github.com/lixia9/SuperMD-Editor/releases/latest)** · [All versions](https://github.com/lixia9/SuperMD-Editor/releases)
+**Click a file name to start downloading directly** — no need to visit the Releases page first:
 
-| Platform | File | Notes |
-| --- | --- | --- |
-| macOS (Apple silicon) | `SuperMD.Editor-1.0.0-arm64.dmg` | For M1/M2/M3/M4 — drag into Applications |
-| macOS (Intel) | `SuperMD.Editor-1.0.0-intel.dmg` | For Intel Macs (2020 and earlier) |
-| Windows x64 | `SuperMD.Editor-Setup-1.0.0.exe` | Installer with desktop shortcut |
-| Windows x64 | `SuperMD.Editor.1.0.0.exe` | Portable — double-click, no install |
+| Platform | Download | Size | Notes |
+| --- | --- | --- | --- |
+| macOS · Apple silicon | **[SuperMD.Editor-1.0.0-arm64.dmg](https://github.com/lixia9/SuperMD-Editor/releases/download/v1.0.0/SuperMD.Editor-1.0.0-arm64.dmg)** | 98 MB | For M1/M2/M3/M4 — drag into Applications |
+| macOS · Intel | **[SuperMD.Editor-1.0.0-intel.dmg](https://github.com/lixia9/SuperMD-Editor/releases/download/v1.0.0/SuperMD.Editor-1.0.0-intel.dmg)** | 103 MB | For Intel Macs (2020 and earlier) |
+| Windows x64 · installer | **[SuperMD.Editor-Setup-1.0.0.exe](https://github.com/lixia9/SuperMD-Editor/releases/download/v1.0.0/SuperMD.Editor-Setup-1.0.0.exe)** | 79 MB | Step-by-step install, desktop shortcut |
+| Windows x64 · portable | **[SuperMD.Editor.1.0.0.exe](https://github.com/lixia9/SuperMD-Editor/releases/download/v1.0.0/SuperMD.Editor.1.0.0.exe)** | 79 MB | Double-click and go, no install |
+
+Older builds: **[Releases](https://github.com/lixia9/SuperMD-Editor/releases)** · newest: **[releases/latest](https://github.com/lixia9/SuperMD-Editor/releases/latest)**.
 
 > **Blocked on first launch?** The app is neither code-signed nor notarized. On macOS, choose "Open Anyway" under System Settings → Privacy & Security, or run:
 >

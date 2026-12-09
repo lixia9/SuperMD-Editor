@@ -210,7 +210,7 @@ html.non-mac .toolbar { padding-top: 10px; height: 40px; }
 
 #vditor { height: 100%; }
 
-/* ---- 去掉 Vditor 自带外壳，做成 Typora 无边距纸面感 ---- */
+/* ---- 去掉 Vditor 自带外壳，做成无边距纸面感 ---- */
 .vditor {
   border: none;
   background: var(--main-bg);
@@ -228,7 +228,7 @@ html.non-mac .toolbar { padding-top: 10px; height: 40px; }
 .vditor-toolbar__item .vditor-tooltipped:hover { background: var(--hover-bg); color: var(--text-primary); }
 .vditor-tooltipped::after { z-index: 100000; }
 
-/* Typora 纸面：内容居中、限宽 */
+/* 纸面排版：内容居中、限宽 */
 .vditor-reset {
   max-width: 820px;
   margin: 0 auto;
