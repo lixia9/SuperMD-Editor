@@ -58,9 +58,34 @@
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "artifactName": "${productName}-Setup-${version}.${ext}"
+      "artifactName": "${productName}-Setup-${version}.${ext}",
+      "perMachine": true
     },
-    "afterPack": "build/afterPack.js"
+    "afterPack": "build/afterPack.js",
+    "fileAssociations": [
+      {
+        "ext": [
+          "md",
+          "markdown",
+          "mdx"
+        ],
+        "name": "Markdown Document",
+        "rank": "Owner",
+        "mimeType": "text/markdown",
+        "description": "Markdown 文档",
+        "role": "Editor"
+      },
+      {
+        "ext": [
+          "txt"
+        ],
+        "name": "Plain Text Document",
+        "rank": "Alternate",
+        "mimeType": "text/plain",
+        "description": "纯文本文件",
+        "role": "Editor"
+      }
+    ]
   },
   "productName": "SuperMD Editor",
   "repository": {

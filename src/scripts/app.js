@@ -35,6 +35,7 @@ class App {
       this.bindHeader();
       this.bindShortcuts();
       this.bindMenuActions();
+      this.bindOpenPath();
       this.bindFocusHighlight();
     } catch (e) {
       console.error('应用初始化失败:', e);
@@ -203,6 +204,29 @@ class App {
         case 'menu:outline': this.toggleOutline(); break;
         case 'menu:theme': this.setTheme(data); break;
         case 'menu:locale': this.changeLocale(data); break;
+      }
+    });
+  }
+
+  // ===== 外部传入的文件（打开方式 / 双击 / 拖入 Dock）=====
+  bindOpenPath() {
+    if (!window.electronAPI || !window.electronAPI.onOpenPath) return;
+    window.electronAPI.onOpenPath(async (filePath) => {
+      if (!filePath) return;
+      try {
+        const result = await window.electronAPI.readFile(filePath);
+        if (!result.success) { alert(I18N.t('sidebar.readFail') + ': ' + result.error); return; }
+        const name = filePath.split(/[/\\]/).pop();
+        console.log('外部文件已打开:', name);
+        // 编辑器还没就绪时先暂存，after 回调会写入
+        this.openFile(filePath, result.content, name);
+        if (this.fileTree) {
+          const dir = filePath.replace(/[/\\][^/\\]+$/, '');
+          if (dir !== this.fileTree.currentDir) this.fileTree.loadDirectory(dir);
+        }
+      } catch (e) {
+        console.error('打开外部文件失败:', e);
+        alert(I18N.t('err.openFile') + ': ' + e.message);
       }
     });
   }

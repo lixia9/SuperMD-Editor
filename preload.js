@@ -26,5 +26,9 @@ window.electronAPI = {
     channels.forEach(ch => ipcRenderer.on(ch, () => callback(ch)));
     ipcRenderer.on('menu:theme', (_, theme) => callback('menu:theme', theme));
     ipcRenderer.on('menu:locale', (_, locale) => callback('menu:locale', locale));
+  },
+  // 外部「打开方式 / 双击 / 拖入」传入的文件路径，由主进程推给渲染层
+  onOpenPath: (callback) => {
+    ipcRenderer.on('file:openPath', (_, filePath) => callback(filePath));
   }
 };

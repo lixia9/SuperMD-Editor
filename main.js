@@ -3,6 +3,63 @@ const path = require('path');
 const fs = require('fs');
 
 let mainWindow;
+// 窗口尚未就绪时收到的文件路径，待页面加载完成后补发
+let pendingFilePath = null;
+
+// 校验是否为可打开的文本文件
+function isOpenableMarkdown(p) {
+  if (!p || typeof p !== 'string') return false;
+  const abs = path.resolve(p);
+  try {
+    if (!fs.statSync(abs).isFile()) return false;
+  } catch (e) {
+    return false;
+  }
+  return /\.(md|markdown|mdx|txt)$/i.test(abs);
+}
+
+// 把文件交给渲染层打开；窗口没就绪就先记下来
+function openMarkdownFile(filePath, { focus = true } = {}) {
+  if (!isOpenableMarkdown(filePath)) return false;
+  const abs = path.resolve(filePath);
+  if (mainWindow && !mainWindow.isDestroyed() && mainWindow.webContents && !mainWindow.webContents.isLoading()) {
+    mainWindow.webContents.send('file:openPath', abs);
+    if (focus) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.focus();
+    }
+  } else {
+    pendingFilePath = abs;
+  }
+  return true;
+}
+
+// 从命令行参数里找出第一个文档路径（Windows 打开方式 / 终端传参）
+function fileFromArgv(argv) {
+  return argv.slice(1).find(isOpenableMarkdown) || null;
+}
+
+// 单实例：再次双击文件时把文件交给已开窗口，而不是再开一个进程
+const gotSingleLock = app.requestSingleInstanceLock();
+if (!gotSingleLock) {
+  app.quit();
+} else {
+  app.on('second-instance', (event, argv) => {
+    const f = fileFromArgv(argv);
+    if (f) openMarkdownFile(f);
+    else if (mainWindow && !mainWindow.isDestroyed()) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.focus();
+    }
+  });
+}
+
+// macOS 的「打开方式 / 双击 / 拖到 Dock」走 open-file 事件
+app.on('open-file', (event, filePath) => {
+  event.preventDefault();
+  if (app.isReady()) openMarkdownFile(filePath);
+  else pendingFilePath = isOpenableMarkdown(filePath) ? path.resolve(filePath) : pendingFilePath;
+});
 
 function createWindow() {
   const isMac = process.platform === 'darwin';
@@ -22,6 +79,16 @@ function createWindow() {
   mainWindow.loadFile(path.join(__dirname, 'src', 'index.html'));
   mainWindow.setMenuBarVisibility(false);
 
+  // 页面就绪后补发待打开的文件（启动时就带文件 / open-file 早于 ready 的情况）
+  mainWindow.webContents.once('did-finish-load', () => {
+    if (pendingFilePath) {
+      const f = pendingFilePath;
+      pendingFilePath = null;
+      // 等渲染层 App 初始化完成再发，避免 setValue 早于编辑器创建
+      setTimeout(() => openMarkdownFile(f), 800);
+    }
+  });
+
   // 把渲染层日志/错误转发到主进程终端，便于排查（可用环境变量 MD_EDITOR_DEBUG=1 打开 DevTools）
   mainWindow.webContents.on('console-message', (e, level, message, line, sourceId) => {
     if (process.env.MD_EDITOR_DEBUG) {
@@ -35,6 +102,26 @@ function createWindow() {
     console.error('[render-process-gone]', details);
   });
   if (process.env.MD_EDITOR_DEBUG) mainWindow.webContents.openDevTools();
+
+  if (process.env.MD_EDITOR_FUNC) {
+    mainWindow.webContents.on('did-finish-load', () => {
+      setTimeout(async () => {
+        const js = `(async () => {
+          const sleep = ms => new Promise(r => setTimeout(r, ms));
+          await sleep(3000);
+          const app = window.app;
+          return {
+            docTitle: document.getElementById('doc-title').textContent,
+            path: app.currentFilePath,
+            value: app.vditor ? app.vditor.getValue().slice(0, 24) : 'NO_EDITOR',
+            ready: app.ready
+          };
+        })()`;
+        try { console.log('[OPENFILE] ' + JSON.stringify(await mainWindow.webContents.executeJavaScript(js))); }
+        catch (e) { console.error('[OPENFILE ERR]', e.message); }
+      }, 500);
+    });
+  }
 
 }
 
@@ -445,6 +532,9 @@ function buildMenu() {
 app.whenReady().then(() => {
   createWindow();
   buildMenu();
+  // 启动时直接带文件（Windows「打开方式」、终端 `SuperMD xxx.md`）
+  const startFile = fileFromArgv(process.argv);
+  if (startFile) openMarkdownFile(startFile);
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });
