@@ -114,6 +114,10 @@ $$
 
 历史版本见 **[Releases](https://github.com/lixia9/SuperMD-Editor/releases)** · 最新版直达 **[releases/latest](https://github.com/lixia9/SuperMD-Editor/releases/latest)**。
 
+> 🇨🇳 **国内访问**：源码同步镜像在 Gitee —— https://gitee.com/lixia9/SuperMD-Editor
+> （克隆更快：`git clone https://gitee.com/lixia9/SuperMD-Editor.git`）。
+> 安装包统一托管在 GitHub Releases，两处链接均可下载。
+
 > **首次打开被拦截？** 本应用未做代码签名证书与公证（采用完整 ad-hoc 签名）。
 >
 > - macOS 提示**「无法打开，因为它来自身份不明的开发者」**：右键点击应用图标 → **打开** → 再点**打开**；或在「系统设置 → 隐私与安全性」点「仍要打开」。
@@ -266,6 +270,10 @@ Formulas, syntax highlighting and diagram engines are all bundled locally — **
 | Windows x64 · portable | **[SuperMD.Editor.1.0.0.exe](https://github.com/lixia9/SuperMD-Editor/releases/download/v1.0.0/SuperMD.Editor.1.0.0.exe)** | 79 MB | Double-click and go, no install |
 
 Older builds: **[Releases](https://github.com/lixia9/SuperMD-Editor/releases)** · newest: **[releases/latest](https://github.com/lixia9/SuperMD-Editor/releases/latest)**.
+
+> 🇨🇳 **Mirror for faster access from China**: source is mirrored on Gitee —
+> https://gitee.com/lixia9/SuperMD-Editor
+> (`git clone https://gitee.com/lixia9/SuperMD-Editor.git`). Installers are hosted on GitHub Releases.
 
 > **Blocked on first launch?** The app uses a full ad-hoc signature but is not purchased-signed or notarized.
 >
