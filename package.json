@@ -18,6 +18,7 @@
     "electron-builder": "^24.9.1"
   },
   "dependencies": {
+    "codemirror": "^5.65.18",
     "highlight.js": "^11.9.0",
     "katex": "^0.16.9",
     "markdown-it": "^14.0.0",
@@ -77,12 +78,95 @@
       },
       {
         "ext": [
-          "txt"
+          "html",
+          "htm",
+          "svg",
+          "xml",
+          "vue"
         ],
-        "name": "Plain Text Document",
+        "name": "HTML / XML",
+        "rank": "None",
+        "mimeType": "text/html",
+        "description": "网页与 XML",
+        "role": "Editor"
+      },
+      {
+        "ext": [
+          "css",
+          "scss",
+          "less"
+        ],
+        "name": "Stylesheet",
+        "rank": "None",
+        "mimeType": "text/css",
+        "description": "样式表",
+        "role": "Editor"
+      },
+      {
+        "ext": [
+          "js",
+          "mjs",
+          "cjs",
+          "jsx",
+          "ts",
+          "tsx",
+          "json",
+          "json5",
+          "py",
+          "java",
+          "kt",
+          "go",
+          "rs",
+          "rb",
+          "php",
+          "c",
+          "h",
+          "cpp",
+          "hpp",
+          "cs",
+          "swift",
+          "lua",
+          "sh",
+          "bash",
+          "zsh",
+          "sql",
+          "coffee"
+        ],
+        "name": "Source Code",
+        "rank": "None",
+        "mimeType": "text/plain",
+        "description": "源代码",
+        "role": "Editor"
+      },
+      {
+        "ext": [
+          "yaml",
+          "yml",
+          "toml",
+          "ini",
+          "conf",
+          "env",
+          "properties",
+          "csv",
+          "tsv",
+          "gitignore",
+          "editorconfig"
+        ],
+        "name": "Data / Config",
+        "rank": "None",
+        "mimeType": "text/plain",
+        "description": "数据与配置",
+        "role": "Editor"
+      },
+      {
+        "ext": [
+          "txt",
+          "log"
+        ],
+        "name": "Plain Text",
         "rank": "Alternate",
         "mimeType": "text/plain",
-        "description": "纯文本文件",
+        "description": "纯文本",
         "role": "Editor"
       }
     ]

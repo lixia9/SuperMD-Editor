@@ -25,6 +25,7 @@
   --folder-color: #96703f;
   --file-color: #8b7f6c;
   --tree-guide-color: #cfc2a6;
+  --code-file-color: #7d9c53;
   background: var(--main-bg);
   color: var(--text-primary);
 }

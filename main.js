@@ -6,7 +6,21 @@ let mainWindow;
 // 窗口尚未就绪时收到的文件路径，待页面加载完成后补发
 let pendingFilePath = null;
 
-// 校验是否为可打开的文本文件
+// 可打开的文本文件：Markdown 走即时渲染，其余按源码+预览模式打开
+const MARKDOWN_EXT = ['md', 'markdown', 'mdx', 'txt'];
+const CODE_EXT = [
+  'html', 'htm', 'css', 'scss', 'less',
+  'js', 'mjs', 'cjs', 'jsx', 'ts', 'tsx', 'vue',
+  'json', 'json5', 'yaml', 'yml', 'toml', 'ini', 'conf', 'env',
+  'xml', 'svg', 'csv', 'tsv',
+  'py', 'java', 'kt', 'go', 'rs', 'rb', 'php', 'c', 'h', 'cpp', 'hpp', 'cs',
+  'swift', 'm', 'sh', 'bash', 'zsh', 'bat', 'ps1',
+  'sql', 'r', 'lua', 'pl', 'dart', 'scala', 'groovy',
+  'gradle', 'make', 'cmake', 'dockerfile', 'tf',
+  'log', 'properties', 'gitignore', 'editorconfig',
+];
+const OPENABLE_EXT = new Set([...MARKDOWN_EXT, ...CODE_EXT]);
+
 function isOpenableMarkdown(p) {
   if (!p || typeof p !== 'string') return false;
   const abs = path.resolve(p);
@@ -15,7 +29,11 @@ function isOpenableMarkdown(p) {
   } catch (e) {
     return false;
   }
-  return /\.(md|markdown|mdx|txt)$/i.test(abs);
+  // 无扩展名的常见文本文件也放行（如 Dockerfile、Makefile、LICENSE）
+  const base = path.basename(abs).toLowerCase();
+  if (['dockerfile', 'makefile', 'license', 'readme', 'changelog', 'procfile'].includes(base)) return true;
+  const m = /\.([a-z0-9]+)$/i.exec(abs);
+  return !!m && OPENABLE_EXT.has(m[1].toLowerCase());
 }
 
 // 把文件交给渲染层打开；窗口没就绪就先记下来
@@ -111,7 +129,14 @@ function createWindow() {
 ipcMain.handle('dialog:openFile', async () => {
   const result = await dialog.showOpenDialog(mainWindow, {
     properties: ['openFile'],
-    filters: [{ name: 'Markdown', extensions: ['md', 'markdown', 'txt'] }]
+    filters: [
+      { name: '所有支持的文本', extensions: OPENABLE_EXT.slice() },
+      { name: 'Markdown', extensions: MARKDOWN_EXT },
+      { name: '网页与样式', extensions: ['html', 'htm', 'css', 'scss', 'less'] },
+      { name: '代码', extensions: ['js', 'mjs', 'cjs', 'jsx', 'ts', 'tsx', 'vue', 'py', 'java', 'go', 'rs', 'c', 'cpp', 'sh'] },
+      { name: '数据与配置', extensions: ['json', 'yaml', 'yml', 'toml', 'ini', 'xml', 'csv', 'env'] },
+      { name: '所有文件', extensions: ['*'] },
+    ]
   });
   if (result.canceled) return null;
   const filePath = result.filePaths[0];

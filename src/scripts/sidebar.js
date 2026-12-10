@@ -87,7 +87,7 @@ class FileTree {
 
     // 只显示一层（非递归展开）
     const dirs = files.filter(f => f.isDirectory);
-    const mdFiles = files.filter(f => !f.isDirectory && this.isMarkdownFile(f.name));
+    const mdFiles = files.filter(f => !f.isDirectory && this.isTextFile(f.name));
 
     // 渲染文件夹
     dirs.forEach(dir => {
@@ -104,7 +104,7 @@ class FileTree {
 
   createTreeItem(item, isDir, basePath) {
     const el = document.createElement('div');
-    el.className = 'tree-item' + (isDir ? ' tree-dir' : ' tree-file');
+    el.className = 'tree-item' + (isDir ? ' tree-dir' : (this.isMarkdownFile(item.name) ? ' tree-file' : ' tree-file tree-code'));
     el.dataset.path = item.path;
     el.dataset.name = item.name;
 
@@ -284,15 +284,24 @@ class FileTree {
             if (this.callbacks.onCloseFile) this.callbacks.onCloseFile();
           }
           await this.loadDirectory(this.currentDir);
-        } else {
+    } else if (!this.isMarkdownFile(item.name)) {
+      // 代码/网页/配置文件：用尖括号图标，与 Markdown 文档区分
+      icon.innerHTML = '<svg width="15" height="15" viewBox="0 0 16 16" fill="none"><rect x="1.6" y="2.4" width="12.8" height="11.2" rx="2" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-width="1.15"/><path d="M6.2 6.4 4.2 8l2 1.6M9.8 6.4 11.8 8l-2 1.6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    } else {
           alert(result.error);
         }
       }
     }
   }
 
+  // 可打开的文本文件（与主进程 OPENABLE_EXT 保持一致）
+  isTextFile(name) {
+    if (/^(dockerfile|makefile|license|readme|changelog|procfile)$/i.test(name)) return true;
+    return /\.(md|markdown|mdx|txt|html?|css|scss|less|js|mjs|cjs|jsx|ts|tsx|vue|json5?|ya?ml|toml|ini|conf|env|xml|svg|tsv|csv|py|java|kt|go|rs|rb|php|c|h|cpp|hpp|cs|swift|m|ba|z|sh|bash|zsh|bat|ps1|sql|r|lua|pl|dart|scala|groovy|gradle|make|cmake|tf|log|properties|gitignore|editorconfig)$/i.test(name);
+  }
+
   isMarkdownFile(name) {
-    return /\.(md|markdown|txt|mdx)$/i.test(name);
+    return /\.(md|markdown|mdx|txt)$/i.test(name);
   }
 
   prompt(title, defaultValue) {

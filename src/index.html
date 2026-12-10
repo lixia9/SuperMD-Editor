@@ -7,6 +7,10 @@
 
   <!-- Vditor 主样式（IR 即时渲染 + 工具栏 + 大纲） -->
   <link rel="stylesheet" href="../node_modules/vditor/dist/index.css">
+  <!-- CodeMirror：代码/网页等非 Markdown 文件的无损编辑 -->
+  <link rel="stylesheet" href="../node_modules/codemirror/lib/codemirror.css">
+  <link rel="stylesheet" href="../node_modules/codemirror/theme/idea.css">
+  <link rel="stylesheet" href="../node_modules/codemirror/theme/dracula.css">
   <!-- 应用外壳布局样式 -->
   <link rel="stylesheet" href="styles/main.css">
   <!-- 主题（CSS 变量，驱动外壳与编辑区配色） -->
@@ -101,6 +105,8 @@
     <!-- 编辑器挂载点：Vditor 会在其中渲染自己的工具栏 + IR 编辑区 + 大纲 -->
     <div id="editor-container" class="editor-container">
       <div id="vditor"></div>
+      <!-- 非 Markdown 文件（代码/网页/配置）的无损编辑视图 -->
+      <div id="code-view" class="code-view" style="display:none"></div>
     </div>
   </div>
 
@@ -122,7 +128,36 @@
     </div>
   </div>
 
-  <!-- 应用脚本：i18n 必须最先加载，供后续模块取用文案 -->
+  <!-- 应用脚本 -->
+  <script src="../node_modules/codemirror/lib/codemirror.js"></script>
+  <!-- 编辑器行为插件：active-line / matchbrackets / closebrackets 三个选项各自依赖对应文件 -->
+  <script src="../node_modules/codemirror/addon/selection/active-line.js"></script>
+  <script src="../node_modules/codemirror/addon/edit/matchbrackets.js"></script>
+  <script src="../node_modules/codemirror/addon/edit/closebrackets.js"></script>
+  <script src="../node_modules/codemirror/mode/xml/xml.js"></script>
+  <script src="../node_modules/codemirror/mode/javascript/javascript.js"></script>
+  <script src="../node_modules/codemirror/mode/css/css.js"></script>
+  <script src="../node_modules/codemirror/mode/htmlmixed/htmlmixed.js"></script>
+  <script src="../node_modules/codemirror/mode/markdown/markdown.js"></script>
+  <script src="../node_modules/codemirror/mode/yaml/yaml.js"></script>
+  <script src="../node_modules/codemirror/mode/toml/toml.js"></script>
+  <script src="../node_modules/codemirror/mode/properties/properties.js"></script>
+  <script src="../node_modules/codemirror/mode/shell/shell.js"></script>
+  <script src="../node_modules/codemirror/mode/sql/sql.js"></script>
+  <script src="../node_modules/codemirror/mode/php/php.js"></script>
+  <script src="../node_modules/codemirror/mode/python/python.js"></script>
+  <script src="../node_modules/codemirror/mode/clike/clike.js"></script>
+  <script src="../node_modules/codemirror/mode/ruby/ruby.js"></script>
+  <!-- rust 模式依赖 simple.js（CodeMirror.defineSimpleMode），必须先加载 -->
+  <script src="../node_modules/codemirror/addon/mode/simple.js"></script>
+  <script src="../node_modules/codemirror/mode/rust/rust.js"></script>
+  <script src="../node_modules/codemirror/mode/go/go.js"></script>
+  <script src="../node_modules/codemirror/mode/lua/lua.js"></script>
+  <script src="../node_modules/codemirror/mode/swift/swift.js"></script>
+  <script src="../node_modules/codemirror/mode/dockerfile/dockerfile.js"></script>
+  <script src="../node_modules/codemirror/mode/sass/sass.js"></script>
+  <script src="../node_modules/codemirror/mode/jsx/jsx.js"></script>
+  <script src="../node_modules/codemirror/mode/coffeescript/coffeescript.js"></script>
   <script src="scripts/i18n.js"></script>
   <script src="scripts/sidebar.js"></script>
   <script src="scripts/app.js"></script>

@@ -136,6 +136,8 @@ html.non-mac .toolbar { padding-top: 10px; height: 40px; }
 .tree-dir .tree-icon { color: var(--folder-color); }
 .tree-file .tree-icon { color: var(--file-color); opacity: 0.85; }
 .tree-file:hover .tree-icon { opacity: 1; }
+/* 代码/网页/配置文件用独立色相，和 Markdown 文档一眼分开 */
+.tree-code .tree-icon { color: var(--code-file-color); opacity: 1; }
 .tree-dir .tree-name { font-weight: 500; }
 
 .tree-item .tree-icon { width: 16px; height: 16px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: color 0.12s ease; }
@@ -274,6 +276,31 @@ html.non-mac .toolbar { padding-top: 10px; height: 40px; }
 .theme-select:hover { border-color: var(--text-tertiary); color: var(--text-primary); }
 .theme-select:focus { border-color: var(--active-color); }
 
+/* ===== 代码视图（CodeMirror，非 Markdown 文件）===== */
+.code-view { height: 100%; overflow: hidden; background: var(--main-bg); }
+.code-view .CodeMirror {
+  height: 100%;
+  font-family: 'SF Mono', ui-monospace, Menlo, Consolas, 'JetBrains Mono', monospace;
+  font-size: 13.5px;
+  line-height: 1.72;
+  padding: 6px 0 40px 0;
+  background: var(--main-bg);
+  color: var(--text-primary);
+}
+.code-view .CodeMirror-gutters {
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--border-color);
+  padding-right: 2px;
+}
+.code-view .CodeMirror-linenumber { color: var(--text-tertiary); font-size: 12px; padding: 0 8px; }
+.code-view .CodeMirror-cursor { border-left-width: 2px; border-left-color: var(--active-color); }
+.code-view .CodeMirror-activeline-background { background: var(--hover-bg); }
+.code-view .CodeMirror-selected { background: var(--active-bg) !important; }
+/* idea / dracula 主题底色改走应用变量，保证四套主题一致 */
+.code-view .CodeMirror, .cm-s-idea .CodeMirror, .cm-s-dracula .CodeMirror { background: var(--main-bg); color: var(--text-primary); }
+.cm-s-idea .CodeMirror-gutters, .cm-s-dracula .CodeMirror-gutters { background: var(--sidebar-bg); border-right: 1px solid var(--border-color); }
+.cm-s-dracula .CodeMirror-linenumber { color: var(--text-tertiary); }
+
 /* ===== 编辑器容器（承载 Vditor） ===== */
 .editor-container {
   flex: 1;
@@ -332,18 +359,64 @@ html.non-mac .toolbar { padding-top: 10px; height: 40px; }
   overflow: auto;
 }
 
-/* 代码块 / 行内代码主题变量化 */
-.vditor-reset code:not(.hljs):not(.highlight-chroma) {
+/* 代码块 / 行内代码主题变量化
+   行内代码规则必须排除 pre 的直接子 code：IR 模式下代码块的 code 只有
+   language-xxx 类而没有 hljs，会被 :not(.hljs) 误命中，导致代码块套上
+   行内代码的粉底红字样式 */
+.vditor-reset :not(pre) > code:not(.hljs):not(.highlight-chroma) {
   background: var(--code-bg);
   color: var(--code-color);
-  padding: 0.15em 0.4em;
-  border-radius: 4px;
+  padding: 0.15em 0.42em;
+  border-radius: 5px;
+  font-size: 0.9em;
+  border: 1px solid var(--border-color);
+  font-family: 'SF Mono', ui-monospace, Menlo, Consolas, 'JetBrains Mono', monospace;
 }
-.vditor-reset pre > code {
+.vditor-reset pre {
+  position: relative;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  transition: box-shadow 0.15s ease;
+  background: var(--codeblock-bg);
+}
+.vditor-reset pre:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+.vditor-reset pre > code,
+/* Vditor 自带 light/dark.css 用 code:not(.hljs):not(.highlight-chroma) 命中所有 code，
+   这里镜像它的 :not 链把优先级抬到 (0,3,2) 才能覆盖代码块背景与内边距 */
+.vditor-reset pre > code:not(.hljs):not(.highlight-chroma),
+.vditor-ir .vditor-reset pre > code:not(.hljs):not(.highlight-chroma),
+.vditor-wysiwyg .vditor-reset pre > code:not(.hljs):not(.highlight-chroma) {
+  background: var(--codeblock-bg);
+  color: var(--codeblock-color);
+  display: block;
+  padding: 16px 18px;
+  border: none;
+  border-radius: 0;
+  font-family: 'SF Mono', ui-monospace, Menlo, Consolas, 'JetBrains Mono', monospace;
+  font-size: 13.5px;
+  line-height: 1.72;
+  tab-size: 2;
+}
+/* IR 模式下未聚焦的代码块（Vditor 用 marker 类承载原始围栏文本） */
+.vditor-ir .vditor-reset > pre.vditor-ir__marker {
   background: var(--codeblock-bg);
   color: var(--codeblock-color);
 }
-.vditor-ir .vditor-reset > pre:before { background: var(--codeblock-bg); }
+.vditor-ir .vditor-reset > pre.vditor-ir__marker > code {
+  background: transparent;
+  color: var(--codeblock-color);
+}
+/* sv 模式（代码/网页文件的源码+预览视图）左侧源码栏 */
+.vditor-sv .vditor-reset {
+  font-family: 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+  font-size: 13.5px;
+  line-height: 1.75;
+  padding: 24px 28px 45vh 28px !important;
+}
+.vditor-sv .vditor-ir__marker,
+.vditor-sv .vditor-sv__marker { color: var(--text-tertiary); }
 .vditor-reset blockquote {
   border-left: 3px solid var(--quote-border);
   background: var(--quote-bg);

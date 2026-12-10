@@ -19,6 +19,11 @@ class App {
     // 本地资源目录（供 Vditor 离线加载 katex/highlight 等）
     this.cdn = '../node_modules/vditor';
 
+    // 文档类型：Markdown 用 Vditor 即时渲染；代码/网页/配置用 CodeMirror（无损编辑）
+    this.docKind = 'md';
+    this.markdownExts = /\.(md|markdown|mdx|txt)$/i;
+    this.cm = null;
+
     // 欢迎文档随语言切换
     this.welcome = I18N.t('welcome');
     this.showingWelcome = true;
@@ -265,12 +270,101 @@ class App {
     this.showingWelcome = false;
     this.currentFilePath = path;
     this.currentFileName = name;
-    if (!this.ready) { this.welcome = content; }
-    else { this.vditor.setValue(content || '', true); setTimeout(() => { try { this.vditor.focus(); } catch (e) {} }, 100); }
+    this.docKind = this.markdownExts.test(path || '') ? 'md' : 'code';
+    if (this.docKind === 'code') {
+      this.showCodeView(content || '');
+    } else if (!this.ready) {
+      this.welcome = content;
+    } else {
+      this.showMdView(content || '');
+    }
     this.markSaved();
     document.getElementById('doc-title').textContent = name;
     document.title = name + ' - ' + this.appName;
     this.updateOutlineIfVisible();
+  }
+
+  // ===== 双视图切换 =====
+  // Markdown：Vditor 即时渲染
+  showMdView(content) {
+    const cv = document.getElementById('code-view');
+    if (cv) cv.style.display = 'none';
+    const vd = document.getElementById('vditor');
+    if (vd) vd.style.display = '';
+    if (this.ready) {
+      this.vditor.setValue(content, true);
+      setTimeout(() => { try { this.vditor.focus(); } catch (e) {} }, 80);
+    }
+  }
+
+  // 代码/网页：CodeMirror，编辑与保存都按原文逐字节往返，不做 Markdown 规范化
+  showCodeView(content) {
+    const vd = document.getElementById('vditor');
+    if (vd) vd.style.display = 'none';
+    const cv = document.getElementById('code-view');
+    if (cv) cv.style.display = '';
+    this.ensureCM();
+    const self = this;
+    this.cm.setOption('mode', this.modeForPath(this.currentFilePath || ''));
+    this.cm.doc.setValue(content || '');
+    this.cm.clearHistory();
+    this.cm.refresh();
+    setTimeout(() => { this.cm.focus(); }, 80);
+  }
+
+  ensureCM() {
+    if (this.cm) return this.cm;
+    const self = this;
+    this.cm = CodeMirror(document.getElementById('code-view'), {
+      lineNumbers: true,
+      lineWrapping: false,
+      indentUnit: 2,
+      tabSize: 2,
+      indentWithTabs: false,
+      autoCloseBrackets: true,
+      matchBrackets: true,
+      styleActiveLine: true,
+      theme: this.currentTheme === 'dark' ? 'dracula' : 'idea',
+      extraKeys: { 'Cmd-S': () => self.save(), 'Ctrl-S': () => self.save() },
+    });
+    let t = null;
+    this.cm.on('change', () => {
+      self.markModified();
+      clearTimeout(t);
+      t = setTimeout(() => { if (self.currentFilePath) self.save(true); }, 1500);
+    });
+    return this.cm;
+  }
+
+  // 扩展名 → CodeMirror mode
+  modeForPath(p) {
+    const base = (p || '').split(/[/\\]/).pop().toLowerCase();
+    // 无扩展名的常见文件（Dockerfile、Makefile 等）
+    if (base === 'dockerfile' || base.endsWith('.dockerfile')) return 'dockerfile';
+    const ext = base.split('.').pop().toLowerCase();
+    const map = {
+      html: 'htmlmixed', htm: 'htmlmixed', svg: 'xml', xml: 'xml', vue: 'htmlmixed',
+      css: 'css', scss: 'sass', less: 'css',
+      js: 'javascript', mjs: 'javascript', cjs: 'javascript', json: { name: 'javascript', json: true },
+      json5: { name: 'javascript', json: true }, jsx: 'jsx', ts: { name: 'javascript', typescript: true },
+      tsx: { name: 'jsx', typescript: true },
+      md: 'markdown', markdown: 'markdown', mdx: 'markdown', txt: null,
+      yaml: 'yaml', yml: 'yaml', toml: 'toml', ini: 'properties', conf: 'properties',
+      env: 'properties', properties: 'properties', gitignore: 'properties', editorconfig: 'properties',
+      py: 'python', rb: 'ruby', php: 'php', lua: 'lua', go: 'go', rs: 'rust', sh: 'shell',
+      bash: 'shell', zsh: 'shell', bat: 'shell', ps1: 'shell', sql: 'sql', log: null,
+      java: 'text/x-java', kt: 'text/x-kotlin', c: 'text/x-c', h: 'text/x-c',
+      cpp: 'text/x-c++src', hpp: 'text/x-c++src', cs: 'text/x-csharp',
+      swift: 'text/x-swift', scala: 'text/x-scala', groovy: 'text/x-groovy',
+      m: 'text/x-objective-c', coffee: 'coffeescript', csv: null, tsv: null,
+    };
+    return ext in map ? map[ext] : null;
+  }
+
+  // 当前视图的文本内容（保存、导出、另存为都用它）
+  currentContent() {
+    if (this.docKind === 'code') return this.cm ? this.cm.getValue() : '';
+    return this.ready ? this.vditor.getValue() : this.welcome;
   }
 
   closeFile() {
@@ -284,9 +378,9 @@ class App {
     this.showingWelcome = false;
     this.currentFilePath = null;
     this.currentFileName = I18N.t('untitled');
-    if (this.ready) this.vditor.setValue('', true);
+    this.docKind = 'md';
+    if (this.ready) this.showMdView('');
     else this.welcome = '';
-    if (this.ready) this.vditor.focus();
     document.getElementById('doc-title').textContent = this.currentFileName;
     document.title = this.currentFileName + ' - ' + this.appName;
     this.markSaved();
@@ -299,7 +393,7 @@ class App {
       return this.saveAs();
     }
     try {
-      await window.electronAPI.saveFile(this.currentFilePath, this.vditor.getValue());
+      await window.electronAPI.saveFile(this.currentFilePath, this.currentContent());
       this.markSaved();
     } catch (e) {
       console.error('保存失败:', e);
@@ -308,11 +402,12 @@ class App {
   }
 
   async saveAs() {
-    const content = this.ready ? this.vditor.getValue() : this.welcome;
+    const content = this.currentContent();
     const path = await window.electronAPI.saveFileAs(content);
     if (path) {
       this.currentFilePath = path;
       this.currentFileName = path.split(/[/\\]/).pop();
+      this.docKind = this.markdownExts.test(path) ? 'md' : 'code';
       document.getElementById('doc-title').textContent = this.currentFileName;
       document.title = this.currentFileName + ' - ' + this.appName;
       this.markSaved();
@@ -347,6 +442,8 @@ class App {
       if (link) link.disabled = (t !== theme);
     });
     document.getElementById('theme-select').value = theme;
+    document.body.classList.toggle('dark-ui', theme === 'dark');
+    if (this.cm) this.cm.setOption('theme', theme === 'dark' ? 'dracula' : 'idea');
 
     if (this.ready && this.vditor) {
       const isDark = (theme === 'dark');
@@ -397,7 +494,17 @@ class App {
   }
 
   // ===== 专注模式 =====
+  // 代码视图下不可用的 Markdown 专属功能，统一给出提示
+  needMarkdownView(feature) {
+    if (this.docKind === 'code') {
+      this.showStatus(I18N.t('status.mdOnly', { feature }));
+      return false;
+    }
+    return true;
+  }
+
   toggleFocusMode() {
+    if (!this.needMarkdownView(I18N.t('top.focusMode'))) return;
     this.focusMode = !this.focusMode;
     document.body.classList.toggle('focus-mode', this.focusMode);
     const btn = document.getElementById('btn-focus-mode');
@@ -438,6 +545,7 @@ class App {
 
   // ===== 打字机模式 =====
   toggleTypewriterMode() {
+    if (!this.needMarkdownView(I18N.t('top.typewriter'))) return;
     this.typewriterMode = !this.typewriterMode;
     document.body.classList.toggle('typewriter-mode', this.typewriterMode);
     const btn = document.getElementById('btn-typewriter');
@@ -461,6 +569,7 @@ class App {
 
   // ===== 大纲 =====
   toggleOutline() {
+    if (!this.needMarkdownView(I18N.t('menu.outline'))) return;
     // 通过 Vditor 工具栏 outline 按钮触发
     const btn = document.querySelector('.vditor-toolbar [data-type="outline"]');
     if (btn) btn.click();
@@ -568,7 +677,7 @@ ${body}
   }
 
   async exportHTML() {
-    if (!this.ready) return;
+    if (!this.ready || !this.needMarkdownView(I18N.t('top.exportHTML'))) return;
     const html = await this.buildFullExportHTML();
     const name = this.currentFileName.replace(/\.mdx?$/i, '') + '.html';
     const path = await window.electronAPI.exportHTML(html, name);
@@ -576,7 +685,7 @@ ${body}
   }
 
   async exportPDF() {
-    if (!this.ready) return;
+    if (!this.ready || !this.needMarkdownView(I18N.t('top.exportPDF'))) return;
     this.showStatus(I18N.t('status.generatingPdf'));
     const html = await this.buildFullExportHTML();
     const name = this.currentFileName.replace(/\.mdx?$/i, '') + '.pdf';
@@ -585,7 +694,7 @@ ${body}
   }
 
   async exportWord() {
-    if (!this.ready) return;
+    if (!this.ready || !this.needMarkdownView(I18N.t('top.exportWord'))) return;
     const html = await this.buildFullExportHTML();
     const name = this.currentFileName.replace(/\.mdx?$/i, '') + '.doc';
     const path = await window.electronAPI.exportWord(html, name);

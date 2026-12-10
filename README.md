@@ -9,7 +9,7 @@
 
 ## 中文
 
-**SuperMD Editor** 是一款本地运行、开箱即用的所见即所得 Markdown 编辑器，基于 **Electron + [Vditor](https://github.com/Vanessa219/vditor) IR（即时渲染）内核**。
+**SuperMD Editor** 是一款本地运行、开箱即用的所见即所得 Markdown 编辑器，基于 **Electron + [Vditor](https://github.com/Vanessa219/vditor) IR（即时渲染）内核**，代码类文件由 [CodeMirror](https://codemirror.net/5/) 负责无损编辑与语法高亮。
 
 **光标停在哪个块，就只显示那个块的 Markdown 语法标记；光标离开，立刻渲染成排版结果。** 写的是纯文本，看到的就是最终效果 —— 没有左右分屏的割裂感，也不需要切换到「源码模式」才能改内容。
 
@@ -35,6 +35,9 @@
 - 图片三种入口：粘贴、拖拽、工具栏选本地文件——自动存入当前文档同级 `assets/` 目录，并插入相对路径，**不上传任何服务器**
 - 自动保存：编辑后 1.5 秒静默落盘（已命名文档）
 - **系统双击打开**：已注册 `md` / `markdown` / `mdx` / `txt` 文档类型，右键 .md → 打开方式 可选中本应用并设为默认；应用已运行时再双击其他文件会直接在当前窗口打开
+- **不止 Markdown**：还能打开 HTML/CSS/JS/TS/JSX/Vue/JSON/YAML/TOML/INI/XML/SVG/CSV、Python/Java/Kotlin/Go/Rust/C/C++/C#/Swift/Ruby/PHP/Lua/Shell/SQL、Dockerfile、Makefile 无扩展名文件等 **70+ 种文本文件**，用 CodeMirror 提供行号、当前行高亮、括号匹配与自动补全、按语言语法高亮
+- **代码文件严格无损**：非 Markdown 文件走独立的代码视图，读取—编辑—保存逐字节往返（实测 16 类文件全部 `lossless: true`，含撤销还原）；不会被 Markdown 解析器改写格式
+- 专注模式、打字机模式、大纲、导出等在代码文件下会给出明确提示而非静默失效
 
 **导出**
 
@@ -186,7 +189,7 @@ SuperMD-Editor/
 
 - [Vditor](https://github.com/Vanessa219/vditor) —— 即时渲染编辑内核
 - 所见即所得 Markdown 编辑器这一形态的众多先行者
-- [KaTeX](https://katex.org) / [highlight.js](https://highlightjs.org) / [Mermaid](https://mermaid.js.org)
+- [KaTeX](https://katex.org) / [highlight.js](https://highlightjs.org) / [Mermaid](https://mermaid.js.org) / [CodeMirror](https://codemirror.net/5/)
 
 ### 📄 许可
 
@@ -196,7 +199,7 @@ SuperMD-Editor/
 
 ## English
 
-**SuperMD Editor** is a local, batteries-included WYSIWYG Markdown editor built on **Electron + the [Vditor](https://github.com/Vanessa219/vditor) Instant Rendering (IR) engine**.
+**SuperMD Editor** is a local, batteries-included WYSIWYG Markdown editor built on **Electron + the [Vditor](https://github.com/Vanessa219/vditor) Instant Rendering (IR) engine**, with [CodeMirror](https://codemirror.net/5/) handling lossless editing and syntax highlighting for code files.
 
 **The block under your cursor shows its Markdown syntax; the moment the cursor leaves, it renders into formatted output.** You write plain text and see the final result — no split-pane context switching, no "source mode" needed to edit content.
 
@@ -220,6 +223,9 @@ Formulas, syntax highlighting and diagram engines are all bundled locally — **
 - Images via paste, drag-drop, or the toolbar file picker — saved into an `assets/` folder next to the document and inserted as a relative path. **Nothing is uploaded to any server.**
 - Auto-save 1.5 s after editing (for named documents)
 - **Open from the OS**: registers `md` / `markdown` / `mdx` / `txt` document types, so right-click → Open With works and can be set as default; opening another file while the app is running reuses the existing window
+- **More than Markdown**: also opens 70+ text formats — HTML/CSS/JS/TS/JSX/Vue/JSON/YAML/TOML/INI/XML/SVG/CSV, Python/Java/Kotlin/Go/Rust/C/C++/C#/Swift/Ruby/PHP/Lua/Shell/SQL, and extension-less files such as Dockerfile and Makefile — with CodeMirror providing line numbers, active-line highlight, bracket matching and auto-close, and language-specific syntax colouring
+- **Byte-exact for code files**: non-Markdown files use a dedicated code view, so read → edit → save round-trips byte-for-byte (verified `lossless: true` across 16 file types, including undo restore). The Markdown parser never rewrites your source
+- Focus mode, typewriter mode, outline and export show an explicit notice in code files instead of silently doing nothing
 
 **Export**
 
