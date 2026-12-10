@@ -22,6 +22,9 @@
   --scrollbar-thumb: #444444;
   --success-color: #4ec9b0;
   --warning-color: #dcdcaa;
+  --folder-color: #6f9ceb;
+  --file-color: #98a1ab;
+  --tree-guide-color: #565d66;
   background: var(--main-bg);
   color: var(--text-primary);
 }

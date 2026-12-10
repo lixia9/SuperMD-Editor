@@ -116,20 +116,27 @@ class FileTree {
     const icon = document.createElement('span');
     icon.className = 'tree-icon';
     if (isDir) {
-      icon.innerHTML = this.expandedDirs.has(item.path)
-        ? '<svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M2 5v8a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V5.5L9.5 2H3a1 1 0 0 0-1 1z" fill="currentColor" opacity="0.6"/></svg>'
-        : '<svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M2 5v8a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V5.5L9.5 2H3a1 1 0 0 0-1 1z" fill="currentColor" opacity="0.6"/></svg>';
+      const open = this.expandedDirs.has(item.path);
+      icon.innerHTML = open
+        ? '<svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M1.75 4.2A1 1 0 0 1 2.75 3.2h3.1l1.5 1.4h4.9a1 1 0 0 1 1 1V6.4" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M2.2 6.6h12.3a.6.6 0 0 1 .58.75l-1.1 4.3a1 1 0 0 1-.97.75H1.7a1 1 0 0 1-.98-.8L.5 7.3a.6.6 0 0 1 .58-.7h1.12z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>'
+        : '<svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M1.6 4.1a1 1 0 0 1 1-1h3.1L7.2 4.5h6.2a1 1 0 0 1 1 1v6.4a1 1 0 0 1-1 1H2.6a1 1 0 0 1-1-1V4.1z" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>';
     } else {
-      icon.innerHTML = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M4 1.5H2.5a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V5.5L10.5 1.5H4z" fill="currentColor" opacity="0.6"/><path d="M4 1.5V5h4" stroke="currentColor" stroke-width="1"/></svg>';
+      icon.innerHTML = '<svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M4.2 1.8h5.1l2.9 2.9v7.5a1 1 0 0 1-1 1H4.2a1 1 0 0 1-1-1V2.8a1 1 0 0 1 1-1z" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="1.15" stroke-linejoin="round"/><path d="M9.2 1.9v3h2.9" stroke="currentColor" stroke-width="1.15" stroke-linejoin="round"/><path d="M5.6 8.2h4.6M5.6 10.4h3.2" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" opacity="0.75"/></svg>';
     }
     el.appendChild(icon);
 
-    // 展开箭头（仅文件夹）
+    // 展开箭头（仅文件夹）：放在最前，符合 VSCode / Typora 的缩进习惯
     if (isDir) {
       const chevron = document.createElement('span');
       chevron.className = 'tree-chevron';
-      chevron.innerHTML = '<svg width="10" height="10" viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      chevron.innerHTML = '<svg width="9" height="9" viewBox="0 0 16 16" fill="none"><path d="M6 3.5 10.5 8 6 12.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       el.appendChild(chevron);
+    } else {
+      // 文件行用等宽占位，保证图标与文件夹列对齐
+      const spacer = document.createElement('span');
+      spacer.className = 'tree-chevron';
+      spacer.style.visibility = 'hidden';
+      el.appendChild(spacer);
     }
 
     // 名称
