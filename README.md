@@ -34,6 +34,7 @@
 - 侧边栏文件树：新建文件 / 打开文件 / 打开文件夹，支持右键重命名、删除
 - 图片三种入口：粘贴、拖拽、工具栏选本地文件——自动存入当前文档同级 `assets/` 目录，并插入相对路径，**不上传任何服务器**
 - 自动保存：编辑后 1.5 秒静默落盘（已命名文档）
+- **系统双击打开**：已注册 `md` / `markdown` / `mdx` / `txt` 文档类型，右键 .md → 打开方式 可选中本应用并设为默认；应用已运行时再双击其他文件会直接在当前窗口打开
 
 **导出**
 
@@ -105,7 +106,7 @@ $$
 | --- | --- | --- | --- |
 | macOS · Apple 芯片 | **[SuperMD.Editor-1.0.0-arm64.dmg](https://github.com/lixia9/SuperMD-Editor/releases/download/v1.0.0/SuperMD.Editor-1.0.0-arm64.dmg)** | 98 MB | M1/M2/M3/M4 机型，拖入「应用程序」即可 |
 | macOS · Intel | **[SuperMD.Editor-1.0.0-intel.dmg](https://github.com/lixia9/SuperMD-Editor/releases/download/v1.0.0/SuperMD.Editor-1.0.0-intel.dmg)** | 103 MB | 2020 年及更早的 Intel 机型 |
-| Windows x64 · 安装版 | **[SuperMD.Editor-Setup-1.0.0.exe](https://github.com/lixia9/SuperMD-Editor/releases/download/v1.0.0/SuperMD.Editor-Setup-1.0.0.exe)** | 79 MB | 向导安装，可选目录、创建桌面快捷方式 |
+| Windows x64 · 安装版（需管理员权限） | **[SuperMD.Editor-Setup-1.0.0.exe](https://github.com/lixia9/SuperMD-Editor/releases/download/v1.0.0/SuperMD.Editor-Setup-1.0.0.exe)** | 79 MB | 向导安装，可选目录、创建桌面快捷方式 |
 | Windows x64 · 便携版 | **[SuperMD.Editor.1.0.0.exe](https://github.com/lixia9/SuperMD-Editor/releases/download/v1.0.0/SuperMD.Editor.1.0.0.exe)** | 79 MB | 双击即用，无需安装 |
 
 历史版本见 **[Releases](https://github.com/lixia9/SuperMD-Editor/releases)** · 最新版直达 **[releases/latest](https://github.com/lixia9/SuperMD-Editor/releases/latest)**。
@@ -218,6 +219,7 @@ Formulas, syntax highlighting and diagram engines are all bundled locally — **
 - Sidebar file tree: new file / open file / open folder, with right-click rename and delete
 - Images via paste, drag-drop, or the toolbar file picker — saved into an `assets/` folder next to the document and inserted as a relative path. **Nothing is uploaded to any server.**
 - Auto-save 1.5 s after editing (for named documents)
+- **Open from the OS**: registers `md` / `markdown` / `mdx` / `txt` document types, so right-click → Open With works and can be set as default; opening another file while the app is running reuses the existing window
 
 **Export**
 
@@ -254,7 +256,7 @@ Formulas, syntax highlighting and diagram engines are all bundled locally — **
 | --- | --- | --- | --- |
 | macOS · Apple silicon | **[SuperMD.Editor-1.0.0-arm64.dmg](https://github.com/lixia9/SuperMD-Editor/releases/download/v1.0.0/SuperMD.Editor-1.0.0-arm64.dmg)** | 98 MB | For M1/M2/M3/M4 — drag into Applications |
 | macOS · Intel | **[SuperMD.Editor-1.0.0-intel.dmg](https://github.com/lixia9/SuperMD-Editor/releases/download/v1.0.0/SuperMD.Editor-1.0.0-intel.dmg)** | 103 MB | For Intel Macs (2020 and earlier) |
-| Windows x64 · installer | **[SuperMD.Editor-Setup-1.0.0.exe](https://github.com/lixia9/SuperMD-Editor/releases/download/v1.0.0/SuperMD.Editor-Setup-1.0.0.exe)** | 79 MB | Step-by-step install, desktop shortcut |
+| Windows x64 · installer (admin required) | **[SuperMD.Editor-Setup-1.0.0.exe](https://github.com/lixia9/SuperMD-Editor/releases/download/v1.0.0/SuperMD.Editor-Setup-1.0.0.exe)** | 79 MB | Step-by-step install, desktop shortcut |
 | Windows x64 · portable | **[SuperMD.Editor.1.0.0.exe](https://github.com/lixia9/SuperMD-Editor/releases/download/v1.0.0/SuperMD.Editor.1.0.0.exe)** | 79 MB | Double-click and go, no install |
 
 Older builds: **[Releases](https://github.com/lixia9/SuperMD-Editor/releases)** · newest: **[releases/latest](https://github.com/lixia9/SuperMD-Editor/releases/latest)**.
