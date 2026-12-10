@@ -223,11 +223,13 @@ class FileTree {
 
     const fileName = await this.prompt(I18N.t('sidebar.promptNewFile'), I18N.t('sidebar.promptDefault'));
     if (!fileName) return;
+    // 没写扩展名时自动补 .md，避免建出无后缀文件
+    const name = /\.[a-z0-9]+$/i.test(fileName.trim()) ? fileName.trim() : fileName.trim() + '.md';
 
-    const result = await window.electronAPI.createFile(this.currentDir, fileName);
+    const result = await window.electronAPI.createFile(this.currentDir, name);
     if (result.success) {
       await this.loadDirectory(this.currentDir);
-      const fileItem = { path: result.path, name: fileName, isDirectory: false };
+      const fileItem = { path: result.path, name, isDirectory: false };
       this.openFile(fileItem);
     } else {
       alert(result.error);
