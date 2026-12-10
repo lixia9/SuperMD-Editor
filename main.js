@@ -103,26 +103,6 @@ function createWindow() {
   });
   if (process.env.MD_EDITOR_DEBUG) mainWindow.webContents.openDevTools();
 
-  if (process.env.MD_EDITOR_FUNC) {
-    mainWindow.webContents.on('did-finish-load', () => {
-      setTimeout(async () => {
-        const js = `(async () => {
-          const sleep = ms => new Promise(r => setTimeout(r, ms));
-          await sleep(3000);
-          const app = window.app;
-          return {
-            docTitle: document.getElementById('doc-title').textContent,
-            path: app.currentFilePath,
-            value: app.vditor ? app.vditor.getValue().slice(0, 24) : 'NO_EDITOR',
-            ready: app.ready
-          };
-        })()`;
-        try { console.log('[OPENFILE] ' + JSON.stringify(await mainWindow.webContents.executeJavaScript(js))); }
-        catch (e) { console.error('[OPENFILE ERR]', e.message); }
-      }, 500);
-    });
-  }
-
 }
 
 // ---- IPC: 文件系统操作 ----
