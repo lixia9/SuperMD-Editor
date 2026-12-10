@@ -110,11 +110,14 @@ $$
 
 历史版本见 **[Releases](https://github.com/lixia9/SuperMD-Editor/releases)** · 最新版直达 **[releases/latest](https://github.com/lixia9/SuperMD-Editor/releases/latest)**。
 
-> **首次打开被拦截？** 本应用未做代码签名与公证。macOS 上请在「系统设置 → 隐私与安全性」点「仍要打开」，或执行：
+> **首次打开被拦截？** 本应用未做代码签名证书与公证（采用完整 ad-hoc 签名）。
 >
-> ```bash
-> xattr -dr com.apple.quarantine "/Applications/SuperMD Editor.app"
-> ```
+> - macOS 提示**「无法打开，因为它来自身份不明的开发者」**：右键点击应用图标 → **打开** → 再点**打开**；或在「系统设置 → 隐私与安全性」点「仍要打开」。
+> - macOS 提示**「应用已损坏，无法打开」**：说明你装的是签名不完整的旧包（v1.0.0 早期构建）。请重新下载本版覆盖安装；若仍有残留隔离属性，执行：
+>
+>   ```bash
+>   xattr -dr com.apple.quarantine "/Applications/SuperMD Editor.app"
+>   ```
 >
 > Windows 上若 SmartScreen 提示「已保护你的电脑」，点「更多信息」→「仍要运行」。
 
@@ -156,7 +159,7 @@ SuperMD-Editor/
 
 - 本编辑器是**轻标记写作工具**，不是专业排版系统。需要严格交叉引用、学术出版规范，或反复拖拽调版的场景不适用。
 - `@@pagebreak` 是本项目自定义写法，换到其他 Markdown 编辑器不会被识别（会显示为普通文本）。
-- 应用未做代码签名与公证，首次启动需要手动放行。
+- 采用完整 ad-hoc 签名，但未使用付费 Developer ID 证书、也未做苹果公证，因此首次启动需要手动放行一次（详见上方下载说明）。
 - 所有功能均在本机完成，不收集、不上传任何数据。
 
 ### ☕ 请作者喝杯咖啡
@@ -256,11 +259,14 @@ Formulas, syntax highlighting and diagram engines are all bundled locally — **
 
 Older builds: **[Releases](https://github.com/lixia9/SuperMD-Editor/releases)** · newest: **[releases/latest](https://github.com/lixia9/SuperMD-Editor/releases/latest)**.
 
-> **Blocked on first launch?** The app is neither code-signed nor notarized. On macOS, choose "Open Anyway" under System Settings → Privacy & Security, or run:
+> **Blocked on first launch?** The app uses a full ad-hoc signature but is not purchased-signed or notarized.
 >
-> ```bash
-> xattr -dr com.apple.quarantine "/Applications/SuperMD Editor.app"
-> ```
+> - macOS: **"cannot be opened because the developer cannot be verified"** — right-click the app → **Open** → **Open**, or click "Open Anyway" in System Settings → Privacy & Security.
+> - macOS: **"app is damaged and can't be opened"** — that means you installed an early v1.0.0 build with an incomplete signature. Download this release again and overwrite the install; if a stale quarantine flag remains, run:
+>
+>   ```bash
+>   xattr -dr com.apple.quarantine "/Applications/SuperMD Editor.app"
+>   ```
 >
 > On Windows, click "More info" → "Run anyway" if SmartScreen warns.
 
@@ -284,7 +290,7 @@ npm run build -- --win   # Windows NSIS + portable
 
 - This is a lightweight markup writing tool, not a professional typesetting system. Strict cross-referencing, academic publishing standards, and drag-to-adjust layout are out of scope.
 - `@@pagebreak` is a project-specific convention; other Markdown editors will show it as plain text.
-- The app is neither code-signed nor notarized, so the first launch requires manual approval.
+- The app carries a full ad-hoc signature but no paid Developer ID certificate and no Apple notarization, so the first launch needs a one-time manual approval (see the download notes above).
 - Everything runs locally. No data is collected or uploaded.
 
 ### ☕ Buy me a coffee
